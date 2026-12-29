@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.BbMail.DayNight" parent="Theme.BbMail.Dark" />
+    <style name="Theme.BbMail.DayNight.Dialog" parent="Theme.BbMail.Dark.Dialog" />
+    <style name="Theme.BbMail.DayNight.Dialog.Translucent" parent="Theme.BbMail.Dark.Dialog.Translucent" />
+
+</resources>

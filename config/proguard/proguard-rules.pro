@@ -11,6 +11,7 @@
 -keep,allowobfuscation,allowshrinking class net.thunderbird.**
 -keep,allowobfuscation,allowshrinking class com.fsck.k9.**
 -keep,allowobfuscation,allowshrinking class app.k9mail.**
+-keep,allowobfuscation,allowshrinking class app.bbmail.**
 
 # Type-safe navigation looks up enum route arguments by class name
 # and these enums don't appear in any consistent package

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "version": "Debug",
+  "versioncode": 1,
+  "date": "2013-01-08",
+  "notes": [
+    {
+      "type": "changed",
+      "text": "First BB Mail build, based on Thunderbird for Android",
+      "source": "ckchangelog-xml"
+    }
+  ]
+}

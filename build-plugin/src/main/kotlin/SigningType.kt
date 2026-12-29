@@ -3,6 +3,7 @@ enum class SigningType(
     val type: String,
     val id: String = "$app.$type",
 ) {
+    BB_RELEASE(app = "bb", type = "release"),
     K9_RELEASE(app = "k9", type = "release"),
     TB_RELEASE(app = "tb", type = "release"),
     TB_BETA(app = "tb", type = "beta"),

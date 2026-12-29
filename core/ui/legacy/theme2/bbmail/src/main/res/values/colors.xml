@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light Theme -->
+    <color name="lightPrimary">#1373D9</color>
+    <color name="lightOnPrimary">#FFFFFF</color>
+    <color name="lightPrimaryContainer">#DDEEFE</color>
+    <color name="lightOnPrimaryContainer">#0B3F82</color>
+
+    <color name="lightSecondary">#52525B</color>
+    <color name="lightOnSecondary">#FFFFFF</color>
+    <color name="lightSecondaryContainer">#E4E4E7</color>
+    <color name="lightOnSecondaryContainer">#27272A</color>
+
+    <color name="lightTertiary">#C2410C</color>
+    <color name="lightOnTertiary">#FFFFFF</color>
+    <color name="lightTertiaryContainer">#FFEDD5</color>
+    <color name="lightOnTertiaryContainer">#7C2D12</color>
+
+    <color name="lightError">#B91C1C</color>
+    <color name="lightOnError">#FFFFFF</color>
+    <color name="lightErrorContainer">#FEE2E2</color>
+    <color name="lightOnErrorContainer">#7F1D1D</color>
+
+    <color name="lightSurfaceDim">#D4D4D8</color>
+    <color name="lightSurface">#FFFFFF</color>
+    <color name="lightSurfaceBright">#FFFFFF</color>
+    <color name="lightOnSurface">#18181B</color>
+    <color name="lightOnSurfaceVariant">#52525B</color>
+
+    <color name="lightSurfaceContainerLowest">#FFFFFF</color>
+    <color name="lightSurfaceContainerLow">#FAFAFA</color>
+    <color name="lightSurfaceContainer">#F4F4F5</color>
+    <color name="lightSurfaceContainerHigh">#EDEDF0</color>
+    <color name="lightSurfaceContainerHighest">#E4E4E7</color>
+
+    <color name="lightSurfaceInverse">#27272A</color>
+    <color name="lightOnSurfaceInverse">#FAFAFA</color>
+    <color name="lightPrimaryInverse">#88CCFC</color>
+
+    <color name="lightOutline">#71717A</color>
+    <color name="lightOutlineVariant">#D4D4D8</color>
+
+    <color name="lightPrimaryFixed">#DDEEFE</color>
+    <color name="lightOnPrimaryFixed">#0A2540</color>
+    <color name="lightPrimaryFixedDim">#88CCFC</color>
+    <color name="lightOnPrimaryFixedVariant">#105BBC</color>
+
+    <color name="lightSecondaryFixed">#E4E4E7</color>
+    <color name="lightOnSecondaryFixed">#18181B</color>
+    <color name="lightSecondaryFixedDim">#D4D4D8</color>
+    <color name="lightOnSecondaryFixedVariant">#3F3F46</color>
+
+    <color name="lightTertiaryFixed">#FFEDD5</color>
+    <color name="lightOnTertiaryFixed">#431407</color>
+    <color name="lightTertiaryFixedDim">#FDBA74</color>
+    <color name="lightOnTertiaryFixedVariant">#9A3412</color>
+
+    <!-- Dark Theme -->
+    <color name="darkPrimary">#4CB1F9</color>
+    <color name="darkOnPrimary">#0A2540</color>
+    <color name="darkPrimaryContainer">#105BBC</color>
+    <color name="darkOnPrimaryContainer">#DDEEFE</color>
+
+    <color name="darkSecondary">#D4D4D8</color>
+    <color name="darkOnSecondary">#27272A</color>
+    <color name="darkSecondaryContainer">#3F3F46</color>
+    <color name="darkOnSecondaryContainer">#F4F4F5</color>
+
+    <color name="darkTertiary">#FDBA74</color>
+    <color name="darkOnTertiary">#431407</color>
+    <color name="darkTertiaryContainer">#7C2D12</color>
+    <color name="darkOnTertiaryContainer">#FFEDD5</color>
+
+    <color name="darkError">#FCA5A5</color>
+    <color name="darkOnError">#450A0A</color>
+    <color name="darkErrorContainer">#7F1D1D</color>
+    <color name="darkOnErrorContainer">#FEE2E2</color>
+
+    <color name="darkSurfaceDim">#18181B</color>
+    <color name="darkSurface">#18181B</color>
+    <color name="darkSurfaceBright">#3F3F46</color>
+    <color name="darkOnSurface">#F4F4F5</color>
+    <color name="darkOnSurfaceVariant">#D4D4D8</color>
+
+    <color name="darkSurfaceContainerLowest">#111113</color>
+    <color name="darkSurfaceContainerLow">#1F1F23</color>
+    <color name="darkSurfaceContainer">#27272A</color>
+    <color name="darkSurfaceContainerHigh">#303036</color>
+    <color name="darkSurfaceContainerHighest">#3F3F46</color>
+
+    <color name="darkSurfaceInverse">#E4E4E7</color>
+    <color name="darkOnSurfaceInverse">#27272A</color>
+    <color name="darkPrimaryInverse">#1373D9</color>
+
+    <color name="darkOutline">#A1A1AA</color>
+    <color name="darkOutlineVariant">#52525B</color>
+
+    <color name="darkPrimaryFixed">#DDEEFE</color>
+    <color name="darkOnPrimaryFixed">#0A2540</color>
+    <color name="darkPrimaryFixedDim">#88CCFC</color>
+    <color name="darkOnPrimaryFixedVariant">#105BBC</color>
+
+    <color name="darkSecondaryFixed">#E4E4E7</color>
+    <color name="darkOnSecondaryFixed">#18181B</color>
+    <color name="darkSecondaryFixedDim">#D4D4D8</color>
+    <color name="darkOnSecondaryFixedVariant">#3F3F46</color>
+
+    <color name="darkTertiaryFixed">#FFEDD5</color>
+    <color name="darkOnTertiaryFixed">#431407</color>
+    <color name="darkTertiaryFixedDim">#FDBA74</color>
+    <color name="darkOnTertiaryFixedVariant">#9A3412</color>
+</resources>

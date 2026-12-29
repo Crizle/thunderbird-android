@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_webpage_url" translatable="false">https://github.com/Crizle/thunderbird-android</string>
+    <string name="user_forum_url" translatable="false">https://github.com/Crizle/thunderbird-android/issues</string>
+    <string name="funding_url" translatable="false">https://www.thunderbird.net/donate/</string>
+    <string name="message_header_mua" translatable="false">BB Mail for Android</string>
+    <string name="thunderbird_website_domain" translatable="false">www.thunderbird.net</string>
+    <string name="thunderbird_website_url" translatable="false">https://www.thunderbird.net</string>
+</resources>
