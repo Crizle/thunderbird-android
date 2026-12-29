@@ -44,6 +44,7 @@ import net.thunderbird.components.ui.bolt.atom.icon.outlined.OutlinedAccountIcon
 import net.thunderbird.components.ui.bolt.atom.icon.outlined.OutlinedBadgeIcon
 import net.thunderbird.components.ui.bolt.atom.icon.outlined.OutlinedBankIcon
 import net.thunderbird.components.ui.bolt.atom.icon.outlined.OutlinedBookIcon
+import net.thunderbird.components.ui.bolt.atom.icon.outlined.OutlinedCalendarIcon
 import net.thunderbird.components.ui.bolt.atom.icon.outlined.OutlinedDescriptionIcon
 import net.thunderbird.components.ui.bolt.atom.icon.outlined.OutlinedDownloadIcon
 import net.thunderbird.components.ui.bolt.atom.icon.outlined.OutlinedDriveFileMove
@@ -124,6 +125,7 @@ object Icons {
         val Book: ImageVector = OutlinedBookIcon
         val BugReport: ImageVector = OutlineBugReport
 
+        val Calendar: ImageVector = OutlinedCalendarIcon
         val Check: ImageVector = Icons.Outlined.Check
         val CheckCircle: ImageVector = Icons.Outlined.CheckCircle
         val Close: ImageVector = Icons.Outlined.Close

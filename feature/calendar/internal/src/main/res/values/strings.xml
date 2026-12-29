@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="calendar_title">Calendar</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_add_event">Add event</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_no_events">No events</string>
+    <string name="calendar_untitled">(No title)</string>
+    <string name="calendar_all_day">All day</string>
+    <string name="calendar_from">From %1$s</string>
+    <string name="calendar_until">Until %1$s</string>
+    <string name="calendar_week_number">Week %1$d</string>
+    <string name="calendar_permission_text">BB Mail shows the calendars that are on this phone, such as those from DAVx⁵ or your Google account. Android needs your permission for that.</string>
+    <string name="calendar_permission_allow">Allow access</string>
+    <string name="calendar_permission_settings">Open app settings</string>
+    <string name="calendar_list_title">Calendars</string>
+    <string name="calendar_list_sync_hint">Calendars come from the accounts on this phone. To add a CalDAV calendar, use the DAVx⁵ app.</string>
+    <string name="calendar_local_name">My calendar</string>
+    <string name="calendar_create_local">Create a calendar on this phone only</string>
+    <string name="calendar_event_title">Event</string>
+    <string name="calendar_new_event_title">New event</string>
+    <string name="calendar_edit_event_title">Edit event</string>
+    <string name="calendar_edit">Edit</string>
+    <string name="calendar_save">Save</string>
+    <string name="calendar_cancel">Cancel</string>
+    <string name="calendar_delete">Delete</string>
+    <string name="calendar_event_name">Title</string>
+    <string name="calendar_location">Location</string>
+    <string name="calendar_description">Description</string>
+    <string name="calendar_start">Start</string>
+    <string name="calendar_end">End</string>
+    <string name="calendar_time">Time</string>
+    <string name="calendar_end_before_start">The event ends before it starts.</string>
+    <string name="calendar_calendar">Calendar</string>
+    <string name="calendar_repeat">Repeat</string>
+    <string name="calendar_repeat_none">Doesn’t repeat</string>
+    <string name="calendar_repeat_daily">Every day</string>
+    <string name="calendar_repeat_weekly">Every week</string>
+    <string name="calendar_repeat_every_two_weeks">Every two weeks</string>
+    <string name="calendar_repeat_monthly">Every month</string>
+    <string name="calendar_repeat_yearly">Every year</string>
+    <string name="calendar_repeat_custom">Custom</string>
+    <string name="calendar_reminder">Reminder</string>
+    <string name="calendar_reminder_none">No reminder</string>
+    <string name="calendar_reminder_at_start">When it starts</string>
+    <string name="calendar_edit_all_hint">You are changing all events of this series. The date is that of the first one.</string>
+    <string name="calendar_edit_scope_title">Edit repeating event</string>
+    <string name="calendar_delete_scope_title">Delete repeating event</string>
+    <string name="calendar_scope_text">This event is part of a series.</string>
+    <string name="calendar_scope_this">Only this event</string>
+    <string name="calendar_scope_all">All events</string>
+    <string name="calendar_delete_title">Delete this event?</string>
+    <string name="calendar_delete_text">It is also deleted from the account that it belongs to.</string>
+    <string name="calendar_discard_title">Discard changes?</string>
+    <string name="calendar_discard_text">Your changes to this event have not been saved.</string>
+    <string name="calendar_discard">Discard</string>
+    <string name="calendar_error">The calendar couldn’t be changed.</string>
+    <plurals name="calendar_event_count">
+        <item quantity="one">%d event</item>
+        <item quantity="other">%d events</item>
+    </plurals>
+    <plurals name="calendar_reminder_minutes">
+        <item quantity="one">%d minute before</item>
+        <item quantity="other">%d minutes before</item>
+    </plurals>
+    <plurals name="calendar_reminder_hours">
+        <item quantity="one">%d hour before</item>
+        <item quantity="other">%d hours before</item>
+    </plurals>
+    <plurals name="calendar_reminder_days">
+        <item quantity="one">%d day before</item>
+        <item quantity="other">%d days before</item>
+    </plurals>
+</resources>

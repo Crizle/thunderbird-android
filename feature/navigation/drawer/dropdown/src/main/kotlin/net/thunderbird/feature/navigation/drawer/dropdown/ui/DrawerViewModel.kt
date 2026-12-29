@@ -186,6 +186,8 @@ internal class DrawerViewModel(
             Event.OnSyncAllAccounts -> onSyncAllAccounts()
 
             Event.OnAddAccountClick -> emitEffect(Effect.OpenAddAccount)
+
+            Event.OnCalendarClick -> emitEffect(Effect.OpenCalendar)
         }
     }
 

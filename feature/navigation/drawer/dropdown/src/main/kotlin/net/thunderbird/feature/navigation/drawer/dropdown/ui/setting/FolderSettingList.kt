@@ -22,6 +22,7 @@ internal fun FolderSettingList(
     isUnifiedAccount: Boolean,
     isLoading: Boolean,
     modifier: Modifier = Modifier,
+    onCalendarClick: (() -> Unit)? = null,
 ) {
     val windowSizeInfo = calculateWindowSizeInfo()
     val isLandscape = windowSizeInfo.size.width > windowSizeInfo.size.height
@@ -42,6 +43,15 @@ internal fun FolderSettingList(
                 .fillMaxWidth()
         },
     ) {
+        if (onCalendarClick != null) {
+            item(span = { if (hideText) GridItemSpan(1) else GridItemSpan(maxLineSpan) }) {
+                SettingListItem(
+                    label = stringResource(id = R.string.navigation_drawer_dropdown_action_calendar),
+                    onClick = onCalendarClick,
+                    icon = Icons.Outlined.Calendar,
+                )
+            }
+        }
         if (isUnifiedAccount.not()) {
             item(span = { if (hideText) GridItemSpan(1) else GridItemSpan(maxLineSpan) }) {
                 SettingListItem(

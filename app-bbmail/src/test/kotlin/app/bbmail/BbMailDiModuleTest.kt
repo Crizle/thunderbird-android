@@ -27,6 +27,7 @@ import net.thunderbird.app.common.feature.account.AccountRemoverWorker
 import net.thunderbird.core.common.mail.html.HtmlSettings
 import net.thunderbird.core.configstore.ConfigId
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.calendar.internal.ui.event.EventArguments
 import net.thunderbird.feature.changelog.internal.ui.ChangelogViewModel
 import net.thunderbird.feature.mail.message.list.ui.dialog.SetupArchiveFolderDialogContract
 import net.thunderbird.feature.mail.message.reader.api.css.CssClassNameProvider
@@ -53,6 +54,7 @@ class BbMailDiModuleTest {
                 Configuration::class,
                 Context::class,
                 DisplayMetrics::class,
+                EventArguments::class,
                 InteractionMode::class,
                 NotificationManager::class,
                 Resources::class,

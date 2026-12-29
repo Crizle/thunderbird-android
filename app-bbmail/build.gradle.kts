@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.crizle.bbmail"
         testApplicationId = "io.github.crizle.bbmail.tests"
 
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 5
+        versionName = "0.5.0"
 
         buildConfigField("String", "CLIENT_INFO_APP_NAME", "\"BB Mail\"")
     }
@@ -132,6 +132,7 @@ dependencies {
     implementation(projects.appCommon)
     implementation(projects.core.ui.compose.common)
     implementation(projects.core.ui.legacy.theme2.bbmail)
+    implementation(projects.feature.calendar.internal)
     implementation(projects.feature.launcher)
     implementation(projects.feature.mail.message.list.api)
     implementation(projects.feature.mail.message.list.internal)

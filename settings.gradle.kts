@@ -129,6 +129,8 @@ include(
     ":feature:autodiscovery:autoconfig",
     ":feature:autodiscovery:service",
     ":feature:autodiscovery:demo",
+    ":feature:calendar:api",
+    ":feature:calendar:internal",
 )
 
 include(
