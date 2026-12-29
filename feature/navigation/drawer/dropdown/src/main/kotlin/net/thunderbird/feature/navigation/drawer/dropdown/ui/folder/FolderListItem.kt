@@ -18,7 +18,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import app.k9mail.legacy.ui.folder.FolderNameFormatter
 import net.thunderbird.components.ui.bolt.atom.icon.Icon
 import net.thunderbird.components.ui.bolt.atom.icon.Icons
@@ -68,6 +72,7 @@ internal fun FolderListItem(
             label = {
                 NavigationDrawerLabel(
                     label = mapFolderName(displayFolder, folderNameFormatter, parentPrefix),
+                    isEmphasized = unreadCount > 0,
                     expandableState = if (treeFolder !== null && treeFolder.children.isNotEmpty()) {
                         isExpanded
                     } else {
@@ -129,6 +134,7 @@ internal fun FolderListItem(
 @Composable
 private fun NavigationDrawerLabel(
     label: String,
+    isEmphasized: Boolean,
     badge: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     expandableState: MutableState<Boolean>? = null,
@@ -139,7 +145,11 @@ private fun NavigationDrawerLabel(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TextLabelLarge(
-            text = label,
+            text = buildAnnotatedString {
+                withStyle(SpanStyle(fontWeight = if (isEmphasized) FontWeight.Bold else null)) {
+                    append(label)
+                }
+            },
             overflow = TextOverflow.Ellipsis,
             maxLines = 2,
             modifier = Modifier.weight(1f),

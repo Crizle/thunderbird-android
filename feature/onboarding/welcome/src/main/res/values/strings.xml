@@ -5,4 +5,6 @@
     <string name="onboarding_welcome_import_button">Import K-9 settings</string>
     <!-- Small note at the bottom of the welcome screen. "Thunderbird Technologies Corporation" and "Mozilla" are company/brand names that shouldn't be translated. -->
     <string name="onboarding_welcome_developed_by">Developed by a dedicated team at Thunderbird Technologies Corporation and a global community of volunteers. Proudly part of the Mozilla family.</string>
+    <!-- Apps that aren't made by the Thunderbird team set this to replace the note at the bottom of the welcome screen. -->
+    <string name="onboarding_welcome_independent_note" translatable="false" />
 </resources>

@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
-    <style name="Theme.BbMail.Startup" parent="Theme2.Main.Startup" />
+    <style name="Theme.BbMail.Startup" parent="Theme2.Main.Startup">
+        <item name="android:windowBackground">@color/startup_background</item>
+    </style>
 
     <style name="Theme.BbMail.Light" parent="Theme2.BbMail.Light">
         <item name="actionModeCloseDrawable">@drawable/ic_close</item>

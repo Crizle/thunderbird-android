@@ -1,20 +1,18 @@
 package app.k9mail.feature.onboarding.welcome.ui
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -33,11 +31,8 @@ import net.thunderbird.components.ui.bolt.template.ResponsiveContent
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import org.jetbrains.compose.resources.painterResource
 
-private const val CIRCLE_COLOR = 0xFFEEEEEE
-private const val CIRCLE_SIZE_DP = 200
-private const val CIRCLE_SIZE_SMALL_DP = 125
-private const val LOGO_SIZE_DP = 125
-private const val LOGO_SIZE_SMALL_DP = 80
+private const val LOGO_SIZE_DP = 128
+private const val LOGO_SIZE_SMALL_DP = 96
 
 @Composable
 internal fun WelcomeContent(
@@ -64,7 +59,7 @@ internal fun WelcomeContent(
                     )
                 },
                 content = {
-                    item { WelcomeMessageItem() }
+                    item { Spacer(modifier = Modifier.height(BoltTheme.spacings.quadruple)) }
                 },
             )
         }
@@ -80,12 +75,13 @@ private fun WelcomeHeaderSection(
         modifier = modifier
             .fillMaxWidth()
             .defaultItemModifier()
-            .padding(top = BoltTheme.spacings.quadruple),
+            .padding(top = BoltTheme.sizes.large),
         verticalArrangement = Arrangement.spacedBy(BoltTheme.spacings.double),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         WelcomeLogo()
         WelcomeTitleItem(title = title)
+        WelcomeMessage()
     }
 }
 
@@ -96,35 +92,13 @@ private fun WelcomeLogo(
     val windowSizeInfo = calculateWindowSizeInfo()
     val isSmallScreen =
         windowSizeInfo.sizeClass.widthSizeClass == WindowWidthSizeClass.Small
-    val circleSize = if (isSmallScreen) {
-        CIRCLE_SIZE_SMALL_DP
-    } else {
-        CIRCLE_SIZE_DP
-    }
-    val logoSize = if (isSmallScreen) {
-        LOGO_SIZE_SMALL_DP
-    } else {
-        LOGO_SIZE_DP
-    }
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Box(
-            modifier = Modifier
-                .clip(CircleShape)
-                .background(Color(CIRCLE_COLOR))
-                .size(circleSize.dp),
-        ) {
-            Image(
-                painter = painterResource(BoltTheme.images.logo),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(logoSize.dp)
-                    .align(Alignment.Center),
-            )
-        }
-    }
+    val logoSize = if (isSmallScreen) LOGO_SIZE_SMALL_DP else LOGO_SIZE_DP
+
+    Image(
+        painter = painterResource(BoltTheme.images.logo),
+        contentDescription = null,
+        modifier = modifier.size(logoSize.dp),
+    )
 }
 
 @Composable
@@ -159,19 +133,6 @@ private fun WelcomeTitle(
 }
 
 @Composable
-private fun WelcomeMessageItem(
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier,
-    ) {
-        WelcomeMessage(
-            modifier = Modifier.defaultItemModifier(),
-        )
-    }
-}
-
-@Composable
 private fun WelcomeMessage(
     modifier: Modifier = Modifier,
 ) {
@@ -183,6 +144,7 @@ private fun WelcomeMessage(
     ) {
         TextBodyLarge(
             text = stringResource(id = R.string.onboarding_welcome_text),
+            color = BoltTheme.colors.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
     }
@@ -223,7 +185,10 @@ private fun WelcomeFooter(
         ButtonFilled(
             text = stringResource(id = R.string.onboarding_welcome_start_button),
             onClick = onStartClick,
-            modifier = Modifier.testTag(OnboardingWelcomeTestTags.TEST_TAG_BTN_WELCOME_GET_STARTED),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = BoltTheme.spacings.triple)
+                .testTag(OnboardingWelcomeTestTags.TEST_TAG_BTN_WELCOME_GET_STARTED),
         )
         ButtonText(
             text = stringResource(id = R.string.onboarding_welcome_import_button),
@@ -231,10 +196,13 @@ private fun WelcomeFooter(
         )
 
         TextBodySmall(
-            text = stringResource(R.string.onboarding_welcome_developed_by),
+            text = stringResource(R.string.onboarding_welcome_independent_note)
+                .ifEmpty { stringResource(R.string.onboarding_welcome_developed_by) },
+            color = BoltTheme.colors.onSurfaceVariant,
+            textAlign = TextAlign.Center,
             modifier = Modifier
-                .padding(top = BoltTheme.spacings.quadruple)
-                .padding(horizontal = BoltTheme.spacings.double),
+                .padding(top = BoltTheme.spacings.double)
+                .padding(horizontal = BoltTheme.spacings.quadruple),
         )
     }
 }
