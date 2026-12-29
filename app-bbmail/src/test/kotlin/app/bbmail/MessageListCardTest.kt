@@ -1,5 +1,6 @@
 package app.bbmail
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import androidx.annotation.StyleRes
@@ -7,6 +8,10 @@ import androidx.appcompat.app.AppCompatActivity
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import com.fsck.k9.FontSizes
+import com.fsck.k9.contacts.ContactLetterBitmapConfig
+import com.fsck.k9.contacts.ContactLetterBitmapCreator
+import com.fsck.k9.contacts.ContactLetterExtractor
+import com.fsck.k9.contacts.ContactPictureLoader
 import com.fsck.k9.mail.AuthType
 import com.fsck.k9.mail.ConnectionSecurity
 import com.fsck.k9.mail.ServerSettings
@@ -15,10 +20,15 @@ import com.fsck.k9.ui.messagelist.MessageListItem
 import com.fsck.k9.ui.messagelist.item.MessageViewHolder
 import com.fsck.k9.ui.messagelist.item.MessageViewHolderColors
 import com.fsck.k9.ui.tag.MessageTag
+import kotlinx.coroutines.flow.flowOf
 import net.thunderbird.core.android.account.Identity
 import net.thunderbird.core.android.account.LegacyAccount
+import net.thunderbird.core.preference.display.visualSettings.message.list.DisplayMessageListSettings
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListDateTimeFormat
+import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
 import net.thunderbird.core.preference.display.visualSettings.message.list.UiDensity
+import net.thunderbird.core.ui.theme.api.Theme
+import net.thunderbird.core.ui.theme.api.ThemeManager
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
@@ -27,7 +37,6 @@ import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.message.MessageIdFactory
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.mockito.kotlin.mock
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -91,13 +100,38 @@ internal fun createViewHolder(
         appearance = { appearance },
         theme = context.theme,
         res = context.resources,
-        contactsPictureLoader = mock(),
+        contactsPictureLoader = createContactPictureLoader(context, themeResId),
         colors = MessageViewHolderColors.resolveColors(context.theme),
         onClickListener = {},
         onLongClickListener = { true },
         contactPictureContainerClickListener = {},
         starClickListener = {},
     )
+}
+
+private fun createContactPictureLoader(context: Context, @StyleRes themeResId: Int) = ContactPictureLoader(
+    context = context,
+    contactLetterBitmapCreator = ContactLetterBitmapCreator(
+        letterExtractor = ContactLetterExtractor(),
+        config = ContactLetterBitmapConfig(context, FakeThemeManager(themeResId), FakeMessageListPreferencesManager()),
+    ),
+)
+
+private class FakeThemeManager(@StyleRes themeResId: Int) : ThemeManager {
+    override val appTheme = Theme.LIGHT
+    override val messageViewTheme = Theme.LIGHT
+    override val messageComposeTheme = Theme.LIGHT
+    override val appThemeResourceId = themeResId
+    override val messageViewThemeResourceId = themeResId
+    override val messageComposeThemeResourceId = themeResId
+    override val dialogThemeResourceId = themeResId
+    override val translucentDialogThemeResourceId = themeResId
+}
+
+private class FakeMessageListPreferencesManager : MessageListPreferencesManager {
+    override fun save(config: DisplayMessageListSettings) = error("not implemented")
+    override fun getConfig() = DisplayMessageListSettings()
+    override fun getConfigFlow() = flowOf(getConfig())
 }
 
 @Suppress("LongParameterList")

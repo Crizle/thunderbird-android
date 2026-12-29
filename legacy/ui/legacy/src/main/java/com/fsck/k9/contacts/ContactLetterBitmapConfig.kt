@@ -6,7 +6,7 @@ import com.fsck.k9.ui.R
 import com.fsck.k9.ui.getIntArray
 import com.fsck.k9.ui.resolveColorAttribute
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
-import net.thunderbird.core.ui.theme.manager.ThemeManager
+import net.thunderbird.core.ui.theme.api.ThemeManager
 
 class ContactLetterBitmapConfig(
     context: Context,

@@ -1,28 +1,39 @@
 package com.fsck.k9.controller
 
-import app.k9mail.legacy.mailstore.FolderDetailsAccessor
-import app.k9mail.legacy.mailstore.FolderMapper
-import app.k9mail.legacy.mailstore.ListenableMessageStore
-import app.k9mail.legacy.mailstore.MessageStoreFactory
 import app.k9mail.legacy.mailstore.MessageStoreManager
-import app.k9mail.legacy.message.controller.MessageReference
-import com.fsck.k9.FakeLegacyAccount
+import assertk.assertThat
+import assertk.assertions.containsExactly
+import assertk.assertions.isEmpty
+import assertk.assertions.isFalse
+import assertk.assertions.isTrue
 import com.fsck.k9.K9RobolectricTest
 import com.fsck.k9.backend.BackendManager
-import com.fsck.k9.backend.api.Backend
-import com.fsck.k9.backend.api.SyncListener
+import com.fsck.k9.backend.api.FolderInfo
+import com.fsck.k9.backend.api.updateFolders
 import com.fsck.k9.mail.Address
+import com.fsck.k9.mail.FolderType
+import com.fsck.k9.mail.MessageDownloadState
+import com.fsck.k9.mail.internet.MimeMessage
+import com.fsck.k9.mail.internet.MimeMessageHelper
+import com.fsck.k9.mail.internet.TextBody
+import com.fsck.k9.mailstore.K9BackendFolder
+import com.fsck.k9.mailstore.K9BackendStorage
 import com.fsck.k9.mailstore.LocalFolder
 import com.fsck.k9.mailstore.LocalMessage
-import com.fsck.k9.mailstore.LocalStore
 import com.fsck.k9.mailstore.LocalStoreProvider
+import com.fsck.k9.mailstore.SaveMessageDataCreator
+import com.fsck.k9.mailstore.createFolderSettingsProvider
 import com.fsck.k9.notification.NotificationController
 import com.fsck.k9.notification.NotificationStrategy
+import kotlinx.coroutines.runBlocking
+import net.thunderbird.backend.api.BackendFactory
 import net.thunderbird.components.core.logging.testing.TestLogger
+import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.core.featureflag.FeatureFlagResult
 import net.thunderbird.feature.account.AccountId
+import com.fsck.k9.FakeLegacyAccount
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.message.filter.FilterActions
 import net.thunderbird.feature.mail.message.filter.FilterCondition
@@ -34,107 +45,42 @@ import net.thunderbird.legacy.core.StubLocalDeleteOperationDecider
 import net.thunderbird.legacy.core.mailstore.folder.FakeLocalMessageUidPrefixProvider
 import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
 import org.junit.After
+import org.junit.Before
 import org.junit.Test
-import org.mockito.kotlin.any
-import org.mockito.kotlin.anyOrNull
-import org.mockito.kotlin.doAnswer
-import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.eq
-import org.mockito.kotlin.mock
-import org.mockito.kotlin.never
-import org.mockito.kotlin.verify
+import org.koin.core.component.inject
+import org.koin.core.context.loadKoinModules
+import org.koin.dsl.module
 import org.robolectric.RuntimeEnvironment
 
+private const val FOLDER_SERVER_ID = "INBOX"
+private const val MESSAGE_SERVER_ID = "42"
+
+/**
+ * Synchronizes a message into a real database.
+ */
 class MessagingControllerMessageFilterTest : K9RobolectricTest() {
-    private val inboxFolderId = FolderIdFactory.create()
-    private val account = FakeLegacyAccount.ACCOUNT.copy(inboxFolderId = inboxFolderId)
-    private val accountManager = FakeLegacyAccountManager(listOf(account))
+    private val localStoreProvider: LocalStoreProvider by inject()
+    private val messageStoreManager: MessageStoreManager by inject()
+    private val saveMessageDataCreator: SaveMessageDataCreator by inject()
+    private val notificationController: NotificationController by inject()
 
-    private var lastChecked: Long? = null
+    private val account = FakeLegacyAccount.ACCOUNT
+    private val messageStore by lazy { messageStoreManager.getMessageStore(account.id) }
+    private val inboxFolderId by lazy { checkNotNull(messageStore.getFolderId(FOLDER_SERVER_ID)) }
+    private val notificationStrategy = RecordingNotificationStrategy()
+    private val filterRepository = SingleMessageFilterRepository()
     private var isOldMessage = false
-    private var actions = FilterActions(addStar = true)
 
-    private val localFolder = mock<LocalFolder> {
-        on { folderId } doReturn inboxFolderId
-        on { serverId } doReturn FOLDER_SERVER_ID
-        on { getMessage(MESSAGE_SERVER_ID) } doAnswer { message }
-    }
-    private val message: LocalMessage = mock<LocalMessage> {
-        on { folder } doReturn localFolder
-        on { uid } doReturn MESSAGE_SERVER_ID
-        on { subject } doReturn "Subject"
-        on { from } doReturn arrayOf(Address("sender@domain.example"))
-        on { makeMessageReference() } doReturn MessageReference(account.id, inboxFolderId, MESSAGE_SERVER_ID)
-    }
-    private val localStore = mock<LocalStore> {
-        on { getFolder(inboxFolderId) } doReturn localFolder
-        on { getFolder(FOLDER_SERVER_ID) } doReturn localFolder
-    }
-    private val localStoreProvider = mock<LocalStoreProvider> {
-        on { getInstance(account.id) } doReturn localStore
-    }
-    private val folderDetails = mock<FolderDetailsAccessor> {
-        on { lastChecked } doAnswer { this@MessagingControllerMessageFilterTest.lastChecked }
-    }
-    private val messageStore = mock<ListenableMessageStore> {
-        on { getFolderId(FOLDER_SERVER_ID) } doReturn inboxFolderId
-        on { getFolder(eq(inboxFolderId), any<FolderMapper<Any?>>()) } doAnswer {
-            it.getArgument<FolderMapper<Any?>>(1).map(folderDetails)
-        }
-    }
-    private val backend = mock<Backend> {
-        on { sync(any(), any(), any()) } doAnswer {
-            it.getArgument<SyncListener>(2).syncNewMessage(FOLDER_SERVER_ID, MESSAGE_SERVER_ID, isOldMessage)
-        }
-    }
-    private val backendManager = mock<BackendManager> {
-        on { getBackend(account.id) } doReturn backend
-    }
-    private val notificationController = mock<NotificationController>()
-    private val notificationStrategy = mock<NotificationStrategy> {
-        on { shouldNotifyForMessage(any(), any(), any(), any()) } doReturn true
-    }
+    private lateinit var testSubject: MessagingController
 
-    private val testSubject = MessagingController(
-        RuntimeEnvironment.getApplication(),
-        notificationController,
-        notificationStrategy,
-        localStoreProvider,
-        backendManager,
-        MessageStoreManager(
-            object : MessageStoreFactory {
-                override fun create(accountId: AccountId): ListenableMessageStore = messageStore
-            },
-        ),
-        mock(),
-        StubLocalDeleteOperationDecider(),
-        FakeLocalMessageUidPrefixProvider(),
-        emptyList(),
-        { FeatureFlagResult.Disabled },
-        TestLogger(),
-        TestLogger(),
-        FakeNotificationManager(
-            emitOnSend = { error("Unexpected notification") },
-            emitOnDismissNotification = { error("Unexpected notification dismissal") },
-            emitOnDismissId = { error("Unexpected notification dismissal") },
-        ),
-        FakeOutboxFolderManager(FolderIdFactory.create()),
-        accountManager,
-        object : MessageFilterRepository {
-            override fun getFilters(accountId: AccountId) = listOf(
-                MessageFilter(
-                    id = "id",
-                    name = "name",
-                    conditions = listOf(FilterCondition(value = "sender@domain.example")),
-                    actions = actions,
-                ),
-            )
+    @Before
+    fun setUp() {
+        loadKoinModules(module { single<LegacyAccountManager> { FakeLegacyAccountManager(listOf(account)) } })
+        createInbox()
 
-            override fun saveFilters(accountId: AccountId, filters: List<MessageFilter>) = error("not implemented")
-
-            override fun removeFilters(accountId: AccountId) = error("not implemented")
-        },
-    )
+        val accountManager = FakeLegacyAccountManager(listOf(account.copy(inboxFolderId = inboxFolderId)))
+        testSubject = createMessagingController(accountManager)
+    }
 
     @After
     fun tearDown() {
@@ -143,47 +89,135 @@ class MessagingControllerMessageFilterTest : K9RobolectricTest() {
 
     @Test
     fun `new message should be filtered and still notify when it stays in the inbox`() {
-        lastChecked = 1L
+        messageStore.setLastChecked(inboxFolderId, 1L)
 
         testSubject.synchronizeMailboxBlocking(account.id, FOLDER_SERVER_ID)
 
-        verify(localFolder).setFlags(listOf(message), setOf(Flag.FLAGGED), true)
-        verify(notificationController).addNewMailNotification(eq(account.id), eq(message), any())
+        assertThat(loadMessage().isSet(Flag.FLAGGED)).isTrue()
+        assertThat(notificationStrategy.messageServerIds).containsExactly(MESSAGE_SERVER_ID)
     }
 
     @Test
     fun `new message that a filter deletes should not notify`() {
-        lastChecked = 1L
-        actions = FilterActions(destination = FilterDestination.Trash)
+        messageStore.setLastChecked(inboxFolderId, 1L)
+        filterRepository.actions = FilterActions(destination = FilterDestination.Trash)
 
         testSubject.synchronizeMailboxBlocking(account.id, FOLDER_SERVER_ID)
 
-        verify(notificationController, never()).addNewMailNotification(any(), any(), any())
+        assertThat(notificationStrategy.messageServerIds).isEmpty()
     }
 
     @Test
     fun `existing mail should not be filtered during the first sync`() {
-        lastChecked = null
-
         testSubject.synchronizeMailboxBlocking(account.id, FOLDER_SERVER_ID)
 
-        verify(localFolder).getMessage(MESSAGE_SERVER_ID)
-        verify(localFolder, never()).setFlags(anyOrNull(), anyOrNull(), any())
+        assertThat(loadMessage().isSet(Flag.FLAGGED)).isFalse()
     }
 
     @Test
     fun `old message should not be filtered`() {
-        lastChecked = 1L
+        messageStore.setLastChecked(inboxFolderId, 1L)
         isOldMessage = true
 
         testSubject.synchronizeMailboxBlocking(account.id, FOLDER_SERVER_ID)
 
-        verify(localFolder).getMessage(MESSAGE_SERVER_ID)
-        verify(localFolder, never()).setFlags(anyOrNull(), anyOrNull(), any())
+        assertThat(loadMessage().isSet(Flag.FLAGGED)).isFalse()
+        assertThat(notificationStrategy.messageServerIds).containsExactly(MESSAGE_SERVER_ID)
     }
 
-    private companion object {
-        const val FOLDER_SERVER_ID = "INBOX"
-        const val MESSAGE_SERVER_ID = "42"
+    private fun createInbox() {
+        val backendStorage = K9BackendStorage(
+            messageStore,
+            createFolderSettingsProvider(),
+            saveMessageDataCreator,
+            emptyList(),
+        )
+        backendStorage.updateFolders {
+            createFolders(listOf(FolderInfo(FOLDER_SERVER_ID, FOLDER_SERVER_ID, FolderType.INBOX)))
+        }
     }
+
+    private fun createMessagingController(accountManager: LegacyAccountManager): MessagingController {
+        val backend = FakeBackend(
+            onSync = { folderServerId, listener ->
+                saveMessage(folderServerId)
+                listener.syncNewMessage(folderServerId, MESSAGE_SERVER_ID, isOldMessage)
+            },
+        )
+        val backendFactory = object : BackendFactory {
+            override fun createBackend(accountId: AccountId) = backend
+        }
+
+        return MessagingController(
+            RuntimeEnvironment.getApplication(),
+            notificationController,
+            notificationStrategy,
+            localStoreProvider,
+            BackendManager(mapOf(account.incomingServerSettings.type to backendFactory), accountManager),
+            messageStoreManager,
+            saveMessageDataCreator,
+            StubLocalDeleteOperationDecider(),
+            FakeLocalMessageUidPrefixProvider(),
+            emptyList(),
+            { FeatureFlagResult.Disabled },
+            TestLogger(),
+            TestLogger(),
+            FakeNotificationManager(
+                emitOnSend = { error("Unexpected notification") },
+                emitOnDismissNotification = { error("Unexpected notification dismissal") },
+                emitOnDismissId = { error("Unexpected notification dismissal") },
+            ),
+            FakeOutboxFolderManager(FolderIdFactory.create()),
+            accountManager,
+            filterRepository,
+        )
+    }
+
+    private fun saveMessage(folderServerId: String) {
+        val message = MimeMessage().apply {
+            subject = "Subject"
+            setFrom(Address("sender@domain.example"))
+            MimeMessageHelper.setBody(this, TextBody("Text"))
+            uid = MESSAGE_SERVER_ID
+        }
+        val backendFolder = K9BackendFolder(messageStore, saveMessageDataCreator, folderServerId)
+        runBlocking { backendFolder.saveMessage(message, MessageDownloadState.FULL) }
+    }
+
+    private fun loadMessage(): LocalMessage {
+        val folder = localStoreProvider.getInstance(account.id).getFolder(inboxFolderId)
+        folder.open()
+        return checkNotNull(folder.getMessage(MESSAGE_SERVER_ID))
+    }
+}
+
+private class RecordingNotificationStrategy : NotificationStrategy {
+    val messageServerIds = mutableListOf<String>()
+
+    override fun shouldNotifyForMessage(
+        accountId: AccountId,
+        localFolder: LocalFolder,
+        message: LocalMessage,
+        isOldMessage: Boolean,
+    ): Boolean {
+        messageServerIds += message.uid
+        return false
+    }
+}
+
+private class SingleMessageFilterRepository : MessageFilterRepository {
+    var actions = FilterActions(addStar = true)
+
+    override fun getFilters(accountId: AccountId) = listOf(
+        MessageFilter(
+            id = "id",
+            name = "name",
+            conditions = listOf(FilterCondition(value = "sender@domain.example")),
+            actions = actions,
+        ),
+    )
+
+    override fun saveFilters(accountId: AccountId, filters: List<MessageFilter>) = error("not implemented")
+
+    override fun removeFilters(accountId: AccountId) = error("not implemented")
 }
