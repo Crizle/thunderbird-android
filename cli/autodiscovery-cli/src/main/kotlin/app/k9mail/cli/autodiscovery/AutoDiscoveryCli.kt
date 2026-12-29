@@ -3,9 +3,11 @@ package app.k9mail.cli.autodiscovery
 import app.k9mail.autodiscovery.api.AutoDiscoveryResult
 import app.k9mail.autodiscovery.api.AutoDiscoveryResult.Settings
 import app.k9mail.autodiscovery.autoconfig.AutoconfigUrlConfig
+import app.k9mail.autodiscovery.autoconfig.createCommonHostnameDiscovery
 import app.k9mail.autodiscovery.autoconfig.createIspDbAutoconfigDiscovery
 import app.k9mail.autodiscovery.autoconfig.createMxLookupAutoconfigDiscovery
 import app.k9mail.autodiscovery.autoconfig.createProviderAutoconfigDiscovery
+import app.k9mail.autodiscovery.autoconfig.createSrvDiscovery
 import com.github.ajalt.clikt.core.CliktCommand
 import com.github.ajalt.clikt.core.Context
 import com.github.ajalt.clikt.parameters.arguments.argument
@@ -58,9 +60,17 @@ class AutoDiscoveryCli : CliktCommand() {
         try {
             val providerDiscovery = createProviderAutoconfigDiscovery(okHttpClient, config, logger)
             val ispDbDiscovery = createIspDbAutoconfigDiscovery(okHttpClient, logger)
+            val srvDiscovery = createSrvDiscovery(okHttpClient, logger)
             val mxDiscovery = createMxLookupAutoconfigDiscovery(okHttpClient, config, logger)
+            val commonHostnameDiscovery = createCommonHostnameDiscovery(okHttpClient, logger)
 
-            val runnables = listOf(providerDiscovery, ispDbDiscovery, mxDiscovery)
+            val runnables = listOf(
+                providerDiscovery,
+                ispDbDiscovery,
+                srvDiscovery,
+                mxDiscovery,
+                commonHostnameDiscovery,
+            )
                 .flatMap { it.initDiscovery(emailAddress.toUserEmailAddress()) }
             val serialRunner = SerialRunner(runnables, logger)
 
