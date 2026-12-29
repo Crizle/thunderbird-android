@@ -63,6 +63,24 @@
         <item name="colorOnBackground">@color/lightOnSurface</item>
         <item name="colorSurfaceVariant">@color/lightSurfaceContainerHighest</item>
 
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.BbMail.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.BbMail.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.BbMail.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.BbMail.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.BbMail.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.BbMail.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.BbMail.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.BbMail.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.BbMail.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.BbMail.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.BbMail.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.BbMail.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.BbMail.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.BbMail.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.BbMail.LabelSmall</item>
+
+        <item name="floatingActionButtonStyle">@style/Widget.BbMail.FloatingActionButton</item>
+
         <!-- Custom attributes -->
         <item name="appLogo">@drawable/ic_app_logo</item>
     </style>
@@ -128,6 +146,24 @@
         <item name="android:colorBackground">@color/darkSurface</item>
         <item name="colorOnBackground">@color/darkOnSurface</item>
         <item name="colorSurfaceVariant">@color/darkSurfaceContainerHighest</item>
+
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.BbMail.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.BbMail.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.BbMail.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.BbMail.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.BbMail.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.BbMail.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.BbMail.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.BbMail.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.BbMail.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.BbMail.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.BbMail.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.BbMail.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.BbMail.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.BbMail.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.BbMail.LabelSmall</item>
+
+        <item name="floatingActionButtonStyle">@style/Widget.BbMail.FloatingActionButton</item>
 
         <!-- Custom attributes -->
         <item name="appLogo">@drawable/ic_app_logo</item>

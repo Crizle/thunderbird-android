@@ -11,7 +11,6 @@ import net.thunderbird.components.ui.bolt.theme.default.defaultThemeElevations
 import net.thunderbird.components.ui.bolt.theme.default.defaultThemeShapes
 import net.thunderbird.components.ui.bolt.theme.default.defaultThemeSizes
 import net.thunderbird.components.ui.bolt.theme.default.defaultThemeSpacings
-import net.thunderbird.components.ui.bolt.theme.default.defaultTypography
 import net.thunderbird.components.ui.bolt.resources.Res
 import net.thunderbird.components.ui.bolt.resources.bolt_bbmail_logo
 
@@ -37,7 +36,7 @@ fun BbMailBoltTheme(
         sizes = defaultThemeSizes,
         spacings = defaultThemeSpacings,
         shapes = defaultThemeShapes,
-        typography = defaultTypography,
+        typography = bbMailTypography,
     )
 
     BoltTheme(

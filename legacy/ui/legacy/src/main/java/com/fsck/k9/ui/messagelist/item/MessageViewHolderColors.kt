@@ -43,6 +43,8 @@ data class MessageViewHolderColors(
     val replied: Int,
     @get:ColorInt
     val forwarded: Int,
+    @get:ColorInt
+    val unreadDate: Int,
 ) {
     companion object Companion {
         fun resolveColors(theme: Theme): MessageViewHolderColors {
@@ -71,6 +73,7 @@ data class MessageViewHolderColors(
                 previewSelectedText = previewText,
                 replied = theme.resources.getColor(R.color.message_list_card_replied, theme),
                 forwarded = theme.resources.getColor(R.color.message_list_card_forwarded, theme),
+                unreadDate = accent,
             )
         }
 
@@ -93,6 +96,7 @@ data class MessageViewHolderColors(
                 previewSelectedText = theme.resolveColorAttribute(MaterialR.attr.colorOnSurfaceVariant),
                 replied = status,
                 forwarded = status,
+                unreadDate = theme.resolveColorAttribute(MaterialR.attr.colorOnSurface),
             )
         }
     }

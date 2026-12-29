@@ -17,9 +17,9 @@
 
     <View
         android:id="@+id/read_status"
-        android:layout_width="10dp"
-        android:layout_height="10dp"
-        android:layout_marginStart="6dp"
+        android:layout_width="8dp"
+        android:layout_height="8dp"
+        android:layout_marginStart="7dp"
         android:background="@drawable/message_list_card_unread"
         app:layout_constraintBottom_toBottomOf="@+id/subject"
         app:layout_constraintStart_toStartOf="parent"
@@ -142,10 +142,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:background="@drawable/message_list_card_thread_count"
-        android:paddingHorizontal="5dp"
+        android:paddingHorizontal="6dp"
         android:layout_marginEnd="4dp"
         android:focusable="false"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textAppearance="?attr/textAppearanceLabelMedium"
         android:textColor="?attr/colorOnSurfaceVariant"
         app:layout_constraintBaseline_toBaselineOf="@+id/subject"
         app:layout_constraintEnd_toStartOf="@+id/attachment"
@@ -157,11 +157,12 @@
 
     <ImageView
         android:id="@+id/attachment"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="4dp"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginEnd="6dp"
+        app:layout_constraintBottom_toBottomOf="@+id/date"
         app:layout_constraintEnd_toStartOf="@+id/date"
-        app:layout_constraintTop_toTopOf="@+id/top_guideline"
+        app:layout_constraintTop_toTopOf="@+id/date"
         app:srcCompat="@drawable/ic_attachment"
         />
 
@@ -171,7 +172,7 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/messageListHorizontalPadding"
         android:singleLine="true"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textAppearance="?attr/textAppearanceBodySmall"
         android:textColor="?attr/colorOnSurfaceVariant"
         app:layout_constraintBaseline_toBaselineOf="@+id/subject"
         app:layout_constraintEnd_toEndOf="parent"
@@ -227,10 +228,10 @@
         android:id="@+id/divider"
         android:layout_width="0dp"
         android:layout_height="1dp"
-        android:background="?attr/colorSurfaceContainerHighest"
+        android:background="?attr/colorSurfaceContainerHigh"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintStart_toEndOf="@+id/barrier_start"
         />
 
     <View

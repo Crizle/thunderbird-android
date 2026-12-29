@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <resources>
     <string name="app_name" translatable="false">BB Mail</string>
+    <string name="onboarding_welcome_independent_note" translatable="false">Independent app built on the open source Thunderbird for Android. Not affiliated with Mozilla.</string>
 </resources>

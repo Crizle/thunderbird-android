@@ -13,4 +13,5 @@ dependencies {
     testImplementation(libs.kxml2)
     testImplementation(libs.jsoup)
     testImplementation(libs.okhttp.mockwebserver)
+    testImplementation(libs.okhttp.tls)
 }

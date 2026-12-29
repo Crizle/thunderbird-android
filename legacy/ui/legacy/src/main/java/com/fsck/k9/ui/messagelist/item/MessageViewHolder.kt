@@ -3,6 +3,7 @@ package com.fsck.k9.ui.messagelist.item
 import android.content.res.Resources
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.text.Spannable
 import android.text.SpannableStringBuilder
 import android.text.style.AbsoluteSizeSpan
@@ -34,6 +35,9 @@ import java.util.Locale
 import kotlin.math.max
 import net.thunderbird.core.preference.display.visualSettings.message.list.UiDensity
 import net.thunderbird.feature.mail.message.list.R as MessageListR
+
+private const val READ_FONT_WEIGHT = 400
+private const val UNREAD_FONT_WEIGHT = 600
 
 @Suppress("TooManyFunctions")
 class MessageViewHolder(
@@ -87,7 +91,6 @@ class MessageViewHolder(
 
         with(messageListItem) {
             val foregroundColor = selectForegroundColor(isSelected, isRead, isActive)
-            val maybeBoldTypeface = if (isRead) Typeface.NORMAL else Typeface.BOLD
             val displayThreadCount = if (appearance.showingThreadedList) threadCount else 0
             val subject = buildSubject(
                 subject = subject,
@@ -106,7 +109,7 @@ class MessageViewHolder(
                 if (isStarred) {
                     starView.clearColorFilter()
                 } else {
-                    starView.setColorFilter(foregroundColor)
+                    starView.setColorFilter(secondaryIconColor(foregroundColor))
                 }
                 starClickAreaView.contentDescription = if (isStarred) {
                     res.getString(R.string.unflag_action)
@@ -132,7 +135,7 @@ class MessageViewHolder(
                 bindSecondLine(messageListItem, subject, foregroundColor, isActive, isSelected)
             }
 
-            subjectView.typeface = Typeface.create(subjectView.typeface, maybeBoldTypeface)
+            subjectView.typeface = createTypeface(subjectView, isRead)
             subjectView.setTextColor(foregroundColor)
 
             val firstLineText = if (appearance.senderAboveSubject) displayName else subject
@@ -144,11 +147,11 @@ class MessageViewHolder(
                 res.getString(R.string.message_list_content_description_unread_prefix, firstLineText)
             }
 
-            dateView.typeface = Typeface.create(dateView.typeface, maybeBoldTypeface)
-            dateView.setTextColor(foregroundColor)
+            dateView.typeface = createTypeface(dateView, isRead)
+            dateView.setTextColor(selectDateColor(foregroundColor, isRead))
             dateView.text = messageListItem.displayMessageDateTime
             attachmentView.isVisible = hasAttachments
-            attachmentView.setColorFilter(foregroundColor)
+            attachmentView.setColorFilter(secondaryIconColor(foregroundColor))
 
             val statusHolder = buildStatusHolder(isForwarded, isAnswered)
             if (statusHolder != null) {
@@ -201,7 +204,7 @@ class MessageViewHolder(
 
         view.text = secondLineText
         view.setTextColor(textColor)
-        view.typeface = Typeface.create(view.typeface, if (isRead) Typeface.NORMAL else Typeface.BOLD)
+        view.typeface = createTypeface(view, isRead)
 
         val tagsAndPreview = SpannableStringBuilder(tags.toChipsText(res))
         if (appearance().previewLines > 0) {
@@ -210,6 +213,27 @@ class MessageViewHolder(
         previewView.text = tagsAndPreview
         previewView.setTextColor(previewTextColor)
         previewView.isVisible = tagsAndPreview.isNotEmpty()
+    }
+
+    private fun createTypeface(view: TextView, isRead: Boolean): Typeface = when {
+        cardSecondLineView == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.P -> {
+            Typeface.create(view.typeface, if (isRead) Typeface.NORMAL else Typeface.BOLD)
+        }
+
+        else -> Typeface.create(Typeface.SANS_SERIF, if (isRead) READ_FONT_WEIGHT else UNREAD_FONT_WEIGHT, false)
+    }
+
+    /**
+     * Cards keep icons in the background, so that sender and subject stand out.
+     */
+    private fun secondaryIconColor(foregroundColor: Int): Int {
+        return if (cardSecondLineView != null) colors.previewText else foregroundColor
+    }
+
+    private fun selectDateColor(foregroundColor: Int, isRead: Boolean): Int = when {
+        cardSecondLineView == null -> foregroundColor
+        isRead -> colors.previewText
+        else -> colors.unreadDate
     }
 
     private fun buildSubject(
