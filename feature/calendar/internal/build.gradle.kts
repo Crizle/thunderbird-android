@@ -6,6 +6,10 @@ android {
     namespace = "net.thunderbird.feature.calendar.internal"
     resourcePrefix = "calendar_"
 
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+    }
+
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
@@ -14,6 +18,8 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.android.desugar.nio)
+
     api(projects.feature.calendar.api)
 
     implementation(projects.core.ui.contract)
