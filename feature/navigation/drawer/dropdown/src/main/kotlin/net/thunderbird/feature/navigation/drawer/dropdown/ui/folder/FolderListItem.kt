@@ -90,7 +90,12 @@ internal fun FolderListItem(
                 }
             },
             modifier = Modifier.fillMaxWidth(),
-            icon = { Icon(imageVector = mapFolderIcon(displayFolder)) },
+            icon = {
+                Icon(
+                    imageVector = mapFolderIcon(displayFolder),
+                    tint = folderIconColor(displayFolder),
+                )
+            },
         )
 
         // Managing children

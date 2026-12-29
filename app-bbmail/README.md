@@ -7,3 +7,4 @@ Thunderbird for Android code and is not affiliated with Betterbird, Thunderbird 
 - App ID: `io.github.crizle.bbmail`, so it installs next to Thunderbird and K-9 Mail
 - No telemetry and no donation prompts
 - No OAuth sign-in yet, see `BbMailOAuthConfigurationFactory`
+

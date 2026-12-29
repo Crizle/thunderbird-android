@@ -1,14 +1,14 @@
 package app.bbmail
 
+import app.bbmail.BuildConfig
 import app.bbmail.auth.BbMailOAuthConfigurationFactory
 import app.bbmail.dev.developmentModuleAdditions
 import app.bbmail.feature.featureDiModule
-import app.k9mail.feature.widget.shortcut.LauncherShortcutActivity
 import app.bbmail.featureflag.featureFlagDiModule
 import app.bbmail.provider.providerDiModule
 import app.bbmail.widget.widgetDiModule
+import app.k9mail.feature.widget.shortcut.LauncherShortcutActivity
 import com.fsck.k9.AppConfig
-import app.bbmail.BuildConfig
 import com.fsck.k9.DefaultAppConfig
 import com.fsck.k9.activity.MessageCompose
 import com.fsck.k9.provider.UnreadWidgetProvider

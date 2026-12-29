@@ -1,9 +1,9 @@
 package app.bbmail.feature
 
+import app.bbmail.BuildConfig
 import app.k9mail.feature.migration.launcher.featureMigrationLauncherDiModule
 import app.k9mail.feature.onboarding.migration.featureOnboardingMigrationDiModule
 import app.k9mail.feature.telemetry.featureTelemetryDiModule
-import app.bbmail.BuildConfig
 import net.thunderbird.app.common.feature.mail.message.reader.DefaultCssClassNameProvider
 import net.thunderbird.feature.account.settings.featureAccountSettingsDiModule
 import net.thunderbird.feature.funding.featureFundingDiModule
