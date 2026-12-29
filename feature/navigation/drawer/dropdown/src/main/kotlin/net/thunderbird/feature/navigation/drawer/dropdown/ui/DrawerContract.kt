@@ -51,6 +51,7 @@ internal interface DrawerContract {
         data object OnSyncAccount : Event
         data object OnSyncAllAccounts : Event
         data object OnAddAccountClick : Event
+        data object OnCalendarClick : Event
     }
 
     sealed interface Effect {
@@ -59,6 +60,7 @@ internal interface DrawerContract {
         data class OpenUnifiedFolder(val role: FolderRole) : Effect
         data object OpenSettings : Effect
         data object OpenAddAccount : Effect
+        data object OpenCalendar : Effect
         data object CloseDrawer : Effect
     }
 }

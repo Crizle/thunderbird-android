@@ -69,6 +69,7 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.account.usecase.GetDefaultAccountId
+import net.thunderbird.feature.calendar.CalendarLauncher
 import net.thunderbird.feature.funding.api.FundingManager
 import net.thunderbird.feature.funding.api.FundingType
 import net.thunderbird.feature.mail.folder.FolderId
@@ -85,6 +86,7 @@ import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
 import net.thunderbird.feature.search.legacy.api.SearchCondition
 import net.thunderbird.feature.search.legacy.serialization.LocalMessageSearchSerializer
+import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.android.inject
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -126,6 +128,7 @@ open class MessageHomeActivity :
     private val contactRepository: ContactRepository by inject()
     private val coreResourceProvider: CoreResourceProvider by inject()
     private val fundingManager: FundingManager by inject()
+    private val calendarLauncher: CalendarLauncher? by lazy { getKoin().getOrNull() }
     private val logger: Logger by inject()
     private val getDefaultAccountId: GetDefaultAccountId by inject()
     private val databaseUpgradeInterceptor: DatabaseUpgradeInterceptor by inject()
@@ -714,6 +717,7 @@ open class MessageHomeActivity :
             openFolder = { accountId, folderId -> openFolder(accountId, folderId) },
             openUnifiedFolder = { role -> openUnifiedFolder(role) },
             openSettings = { SettingsActivity.launch(this) },
+            openCalendar = calendarLauncher?.let { launcher -> { launcher.launch(this) } },
             createDrawerListener = { createDrawerListener() },
         )
     }

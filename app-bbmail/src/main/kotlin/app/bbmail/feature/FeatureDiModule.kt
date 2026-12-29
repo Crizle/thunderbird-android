@@ -6,6 +6,7 @@ import app.k9mail.feature.onboarding.migration.featureOnboardingMigrationDiModul
 import app.k9mail.feature.telemetry.featureTelemetryDiModule
 import net.thunderbird.app.common.feature.mail.message.reader.DefaultCssClassNameProvider
 import net.thunderbird.feature.account.settings.featureAccountSettingsDiModule
+import net.thunderbird.feature.calendar.internal.calendarDiModule
 import net.thunderbird.feature.funding.featureFundingDiModule
 import net.thunderbird.feature.mail.message.list.internal.featureMailMessageListDiModule
 import net.thunderbird.feature.mail.message.reader.api.css.CssClassNameProvider
@@ -18,6 +19,7 @@ val featureDiModule = module {
     includes(featureOnboardingMigrationDiModule)
     includes(featureMigrationLauncherDiModule)
     includes(featureMailMessageListDiModule)
+    includes(calendarDiModule)
 
     single<CssClassNameProvider> {
         DefaultCssClassNameProvider(

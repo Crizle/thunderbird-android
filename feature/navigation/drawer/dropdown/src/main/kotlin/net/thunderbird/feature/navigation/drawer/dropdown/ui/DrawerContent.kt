@@ -71,6 +71,7 @@ internal fun DrawerContent(
     state: State,
     onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
+    showCalendar: Boolean = false,
 ) {
     val additionalWidth = getAdditionalWidth()
     val areAnimationsEnabled = areSystemAnimationsEnabled()
@@ -113,6 +114,7 @@ internal fun DrawerContent(
                     FolderContent(
                         state = state,
                         onEvent = onEvent,
+                        showCalendar = showCalendar,
                     )
                 }
             }
@@ -154,6 +156,7 @@ private fun AccountContent(
 private fun FolderContent(
     state: State,
     onEvent: (Event) -> Unit,
+    showCalendar: Boolean,
 ) {
     val isUnifiedAccount = state.accounts.firstOrNull { it.id == state.selectedAccountId } is UnifiedDisplayAccount
 
@@ -178,6 +181,7 @@ private fun FolderContent(
                 onSyncAccountClick = { onEvent(Event.OnSyncAccount) },
                 onSyncAllAccountsClick = { onEvent(Event.OnSyncAllAccounts) },
                 onSettingsClick = { onEvent(Event.OnSettingsClick) },
+                onCalendarClick = { onEvent(Event.OnCalendarClick) }.takeIf { showCalendar },
                 isUnifiedAccount = isUnifiedAccount,
                 isLoading = state.isLoading,
             )

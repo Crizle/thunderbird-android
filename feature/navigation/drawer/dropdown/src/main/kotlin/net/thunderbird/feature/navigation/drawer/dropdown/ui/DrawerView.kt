@@ -21,6 +21,7 @@ internal fun DrawerView(
     openUnifiedFolder: (role: FolderRole) -> Unit,
     openSettings: () -> Unit,
     openAddAccount: () -> Unit,
+    openCalendar: (() -> Unit)?,
     closeDrawer: () -> Unit,
     viewModel: ViewModel = koinViewModel<DrawerViewModel>(),
 ) {
@@ -39,6 +40,8 @@ internal fun DrawerView(
 
             Effect.OpenAddAccount -> openAddAccount()
 
+            Effect.OpenCalendar -> openCalendar?.invoke()
+
             Effect.CloseDrawer -> closeDrawer()
         }
     }
@@ -54,5 +57,6 @@ internal fun DrawerView(
     DrawerContent(
         state = state.value,
         onEvent = { dispatch(it) },
+        showCalendar = openCalendar != null,
     )
 }

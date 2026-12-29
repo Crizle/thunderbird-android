@@ -35,6 +35,7 @@ internal class DrawerViewKtTest : ComposeTest() {
                 openUnifiedFolder = { role -> counter.openedUnifiedFolderRoles += role },
                 openSettings = { counter.openSettingsCount++ },
                 openAddAccount = { counter.openAddAccountCount++ },
+                openCalendar = { counter.openCalendarCount++ },
                 closeDrawer = { counter.closeDrawerCount++ },
                 viewModel = viewModel,
             )
@@ -66,6 +67,10 @@ internal class DrawerViewKtTest : ComposeTest() {
 
         verifyCounter.openAddAccountCount++
         viewModel.effect(Effect.OpenAddAccount)
+
+        verifyCounter.openCalendarCount++
+        viewModel.effect(Effect.OpenCalendar)
+        assertThat(counter).isEqualTo(verifyCounter)
     }
 
     @Test
@@ -85,6 +90,7 @@ internal class DrawerViewKtTest : ComposeTest() {
                 openUnifiedFolder = { _ -> },
                 openSettings = { },
                 openAddAccount = { },
+                openCalendar = null,
                 closeDrawer = { },
                 viewModel = viewModel,
             )
@@ -126,6 +132,7 @@ internal class DrawerViewKtTest : ComposeTest() {
         var openedUnifiedFolderRoles: List<FolderRole> = emptyList(),
         var openSettingsCount: Int = 0,
         var openAddAccountCount: Int = 0,
+        var openCalendarCount: Int = 0,
         var closeDrawerCount: Int = 0,
     )
 }
