@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Status colors of the desktop client's message list -->
-    <color name="message_list_card_unread_fill">#4ade80</color>
-    <color name="message_list_card_unread_stroke">#16a34a</color>
+    <color name="message_list_card_unread">#22c55e</color>
     <color name="message_list_card_replied">#a855f7</color>
     <color name="message_list_card_forwarded">#2493ef</color>
 </resources>

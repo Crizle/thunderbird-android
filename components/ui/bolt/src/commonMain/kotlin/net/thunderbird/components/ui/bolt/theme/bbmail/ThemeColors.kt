@@ -9,10 +9,10 @@ internal val lightThemeColorScheme = ThemeColorScheme(
     primaryContainer = Color(color = 0xFFDDEEFE),
     onPrimaryContainer = Color(color = 0xFF0B3F82),
 
-    secondary = Color(color = 0xFF52525B),
+    secondary = Color(color = 0xFF4B5363),
     onSecondary = Color(color = 0xFFFFFFFF),
-    secondaryContainer = Color(color = 0xFFE4E4E7),
-    onSecondaryContainer = Color(color = 0xFF27272A),
+    secondaryContainer = Color(color = 0xFFDCEAFB),
+    onSecondaryContainer = Color(color = 0xFF0B3F82),
 
     tertiary = Color(color = 0xFFC2410C),
     onTertiary = Color(color = 0xFFFFFFFF),
@@ -24,24 +24,24 @@ internal val lightThemeColorScheme = ThemeColorScheme(
     errorContainer = Color(color = 0xFFFEE2E2),
     onErrorContainer = Color(color = 0xFF7F1D1D),
 
-    surfaceDim = Color(color = 0xFFD4D4D8),
+    surfaceDim = Color(color = 0xFFD3D8E0),
     surface = Color(color = 0xFFFFFFFF),
     surfaceBright = Color(color = 0xFFFFFFFF),
-    onSurface = Color(color = 0xFF18181B),
-    onSurfaceVariant = Color(color = 0xFF52525B),
+    onSurface = Color(color = 0xFF161A22),
+    onSurfaceVariant = Color(color = 0xFF4B5363),
 
     surfaceContainerLowest = Color(color = 0xFFFFFFFF),
-    surfaceContainerLow = Color(color = 0xFFFAFAFA),
-    surfaceContainer = Color(color = 0xFFF4F4F5),
-    surfaceContainerHigh = Color(color = 0xFFEDEDF0),
-    surfaceContainerHighest = Color(color = 0xFFE4E4E7),
+    surfaceContainerLow = Color(color = 0xFFF8F9FB),
+    surfaceContainer = Color(color = 0xFFF2F4F8),
+    surfaceContainerHigh = Color(color = 0xFFEAEDF2),
+    surfaceContainerHighest = Color(color = 0xFFE2E6ED),
 
-    inverseSurface = Color(color = 0xFF27272A),
-    inverseOnSurface = Color(color = 0xFFFAFAFA),
+    inverseSurface = Color(color = 0xFF252B36),
+    inverseOnSurface = Color(color = 0xFFF8F9FB),
     inversePrimary = Color(color = 0xFF88CCFC),
 
-    outline = Color(color = 0xFF71717A),
-    outlineVariant = Color(color = 0xFFD4D4D8),
+    outline = Color(color = 0xFF6B7385),
+    outlineVariant = Color(color = 0xFFD3D8E0),
 
     scrim = Color.Black,
 
@@ -67,10 +67,10 @@ internal val darkThemeColorScheme = ThemeColorScheme(
     primaryContainer = Color(color = 0xFF105BBC),
     onPrimaryContainer = Color(color = 0xFFDDEEFE),
 
-    secondary = Color(color = 0xFFD4D4D8),
-    onSecondary = Color(color = 0xFF27272A),
-    secondaryContainer = Color(color = 0xFF3F3F46),
-    onSecondaryContainer = Color(color = 0xFFF4F4F5),
+    secondary = Color(color = 0xFFC2C8D3),
+    onSecondary = Color(color = 0xFF252B36),
+    secondaryContainer = Color(color = 0xFF1F3C61),
+    onSecondaryContainer = Color(color = 0xFFDCEAFB),
 
     tertiary = Color(color = 0xFFFDBA74),
     onTertiary = Color(color = 0xFF431407),
@@ -82,24 +82,24 @@ internal val darkThemeColorScheme = ThemeColorScheme(
     errorContainer = Color(color = 0xFF7F1D1D),
     onErrorContainer = Color(color = 0xFFFEE2E2),
 
-    surfaceDim = Color(color = 0xFF18181B),
-    surface = Color(color = 0xFF18181B),
-    surfaceBright = Color(color = 0xFF3F3F46),
-    onSurface = Color(color = 0xFFF4F4F5),
-    onSurfaceVariant = Color(color = 0xFFD4D4D8),
+    surfaceDim = Color(color = 0xFF14171D),
+    surface = Color(color = 0xFF14171D),
+    surfaceBright = Color(color = 0xFF363D49),
+    onSurface = Color(color = 0xFFEEF1F6),
+    onSurfaceVariant = Color(color = 0xFFC2C8D3),
 
-    surfaceContainerLowest = Color(color = 0xFF111113),
-    surfaceContainerLow = Color(color = 0xFF1F1F23),
-    surfaceContainer = Color(color = 0xFF27272A),
-    surfaceContainerHigh = Color(color = 0xFF303036),
-    surfaceContainerHighest = Color(color = 0xFF3F3F46),
+    surfaceContainerLowest = Color(color = 0xFF0E1116),
+    surfaceContainerLow = Color(color = 0xFF1A1E25),
+    surfaceContainer = Color(color = 0xFF20252D),
+    surfaceContainerHigh = Color(color = 0xFF2A303A),
+    surfaceContainerHighest = Color(color = 0xFF363D49),
 
-    inverseSurface = Color(color = 0xFFE4E4E7),
-    inverseOnSurface = Color(color = 0xFF27272A),
+    inverseSurface = Color(color = 0xFFE2E6ED),
+    inverseOnSurface = Color(color = 0xFF252B36),
     inversePrimary = Color(color = 0xFF1373D9),
 
-    outline = Color(color = 0xFFA1A1AA),
-    outlineVariant = Color(color = 0xFF52525B),
+    outline = Color(color = 0xFF8F97A5),
+    outlineVariant = Color(color = 0xFF3F4653),
 
     scrim = Color.Black,
 
