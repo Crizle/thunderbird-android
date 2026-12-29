@@ -6,9 +6,17 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import com.fsck.k9.FakeLegacyAccount
+import com.fsck.k9.K9RobolectricTest
 import com.fsck.k9.backend.BackendManager
 import com.fsck.k9.backend.api.Backend
 import com.fsck.k9.backend.api.BackendPusher
+import com.fsck.k9.backend.api.BackendPusherCallback
+import com.fsck.k9.backend.api.SyncConfig
+import com.fsck.k9.backend.api.SyncListener
+import com.fsck.k9.controller.MessagingController
+import com.fsck.k9.mail.BodyFactory
+import com.fsck.k9.mail.Message
+import com.fsck.k9.mail.Part
 import com.fsck.k9.notification.FakePlatformConfigProvider
 import com.fsck.k9.notification.PushNotificationManager
 import com.fsck.k9.notification.PushNotificationState
@@ -20,28 +28,42 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import net.thunderbird.legacy.core.StubLocalDeleteOperationDecider
+import net.thunderbird.backend.api.BackendFactory
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.core.android.network.ConnectivityChangeListener
 import net.thunderbird.core.android.network.ConnectivityManager
-import net.thunderbird.core.android.testing.RobolectricTest
+import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.core.preference.GeneralSettings
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.api.FolderPathDelimiter
+import net.thunderbird.feature.mail.folder.api.RemoteFolder
 import net.thunderbird.feature.mail.folder.api.data.FolderError
 import net.thunderbird.feature.mail.folder.api.data.repository.PushFolderTrackingRepository
+import net.thunderbird.feature.mail.folder.api.data.repository.PushFoldersQueryRepository
+import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
+import net.thunderbird.core.featureflag.FeatureFlagProvider
+import net.thunderbird.core.featureflag.FeatureFlagResult
+import net.thunderbird.feature.notification.api.NotificationManager
+import net.thunderbird.feature.notification.testing.fake.FakeNotificationManager
+import net.thunderbird.feature.mail.message.filter.MessageFilterRepository
+import net.thunderbird.feature.mail.message.filter.MessageFilter
 import org.junit.After
-import org.mockito.kotlin.any
-import org.mockito.kotlin.doReturn
-import org.mockito.kotlin.mock
+import org.junit.Before
+import org.koin.core.context.loadKoinModules
+import org.koin.core.context.unloadKoinModules
+import org.koin.dsl.module
+import org.koin.test.inject
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowAlarmManager
 
 @Config(sdk = [34])
-class PushControllerTest : RobolectricTest() {
+class PushControllerTest : K9RobolectricTest() {
     private val application = RuntimeEnvironment.getApplication()
     private val context: Context = application
     private val logger = TestLogger()
@@ -51,29 +73,42 @@ class PushControllerTest : RobolectricTest() {
     private val connectivityManager = FakeConnectivityManager()
     private val pushFolderTrackingRepository = FakePushFolderTrackingRepository()
     private val backendPusher = RecordingBackendPusher()
-    private val backend = mock<Backend> {
-        on { isPushCapable } doReturn true
-        on { createPusher(any()) } doReturn backendPusher
+    private val backendManager = BackendManager(
+        backendFactories = mapOf(account.incomingServerSettings.type to FakeBackendFactory(FakeBackend(backendPusher))),
+        accountManager = accountManager,
+    ).also { backendManager ->
+        // Create the backend now, so that PushController isn't notified about a changed backend during the test.
+        backendManager.getBackend(account.id)
     }
-    private val backendManager = mock<BackendManager> {
-        on { getBackend(account.id) } doReturn backend
+    private val messagingControllerDependencies = module {
+        single<LocalDeleteOperationDecider> { StubLocalDeleteOperationDecider() }
+        single<FeatureFlagProvider> { FeatureFlagProvider { FeatureFlagResult.Disabled } }
+        single<NotificationManager> {
+            FakeNotificationManager(
+                emitOnSend = { error("Unexpected notification") },
+                emitOnDismissNotification = { error("Unexpected notification dismissal") },
+                emitOnDismissId = { error("Unexpected notification dismissal") },
+            )
+        }
+        single<MessageFilterRepository> { FakeMessageFilterRepository() }
     }
-    private val pushNotificationManager = PushNotificationManager(
-        context = context,
-        resourceProvider = mock(),
-        iconResourceProvider = mock(),
-        notificationChannelManager = mock(),
-        notificationManager = mock(),
-        logger = logger,
-    )
+    private val messagingController: MessagingController by inject()
+    private val pushNotificationManager: PushNotificationManager by inject()
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val dispatcher = UnconfinedTestDispatcher()
     private val coroutineScope = CoroutineScope(dispatcher)
 
+    @Before
+    fun setUp() {
+        loadKoinModules(messagingControllerDependencies)
+    }
+
     @After
     fun tearDown() {
         coroutineScope.cancel()
+        messagingController.stop()
+        unloadKoinModules(messagingControllerDependencies)
         ShadowAlarmManager.reset()
     }
 
@@ -131,11 +166,9 @@ class PushControllerTest : RobolectricTest() {
         connectivityManager = connectivityManager,
         accountPushControllerFactory = AccountPushControllerFactory(
             backendManager = backendManager,
-            messagingController = mock(),
+            messagingController = messagingController,
             pushFolderTrackingRepository = pushFolderTrackingRepository,
-            pushFoldersQueryRepository = mock {
-                on { observeAllByAccountId(account.id) } doReturn flowOf(Outcome.success(emptyList()))
-            },
+            pushFoldersQueryRepository = FakePushFoldersQueryRepository(),
             logger = logger,
         ),
         pushFolderTrackingRepository = pushFolderTrackingRepository,
@@ -143,6 +176,115 @@ class PushControllerTest : RobolectricTest() {
         coroutineScope = coroutineScope,
         coroutineDispatcher = dispatcher,
     )
+
+    private class FakeBackendFactory(private val backend: Backend) : BackendFactory {
+        override fun createBackend(accountId: AccountId) = backend
+    }
+
+    @Suppress("TooManyFunctions")
+    private class FakeBackend(private val pusher: BackendPusher) : Backend {
+        override val supportsFlags: Boolean = false
+        override val supportsExpunge: Boolean = false
+        override val supportsMove: Boolean = false
+        override val supportsCopy: Boolean = false
+        override val supportsUpload: Boolean = false
+        override val supportsTrashFolder: Boolean = false
+        override val supportsSearchByDate: Boolean = false
+        override val supportsFolderSubscriptions: Boolean = false
+        override val isPushCapable: Boolean = true
+
+        override fun createPusher(callback: BackendPusherCallback): BackendPusher = pusher
+
+        override fun refreshFolderList(): FolderPathDelimiter? = unsupported()
+
+        override fun sync(folderServerId: String, syncConfig: SyncConfig, listener: SyncListener): Unit = unsupported()
+
+        override fun downloadMessage(
+            syncConfig: SyncConfig,
+            folderServerId: String,
+            messageServerId: String,
+        ): Unit = unsupported()
+
+        override fun downloadMessageStructure(folderServerId: String, messageServerId: String): Unit = unsupported()
+
+        override suspend fun downloadCompleteMessage(
+            folderServerId: String,
+            messageServerId: String,
+        ): Unit = unsupported()
+
+        override fun setFlag(
+            folderServerId: String,
+            messageServerIds: List<String>,
+            flag: Flag,
+            newState: Boolean,
+        ): Unit = unsupported()
+
+        override fun markAllAsRead(folderServerId: String): Unit = unsupported()
+
+        override fun expunge(folderServerId: String): Unit = unsupported()
+
+        override fun deleteMessages(folderServerId: String, messageServerIds: List<String>): Unit = unsupported()
+
+        override fun deleteAllMessages(folderServerId: String): Unit = unsupported()
+
+        override fun moveMessages(
+            sourceFolderServerId: String,
+            targetFolderServerId: String,
+            messageServerIds: List<String>,
+        ): Map<String, String>? = unsupported()
+
+        override fun moveMessagesAndMarkAsRead(
+            sourceFolderServerId: String,
+            targetFolderServerId: String,
+            messageServerIds: List<String>,
+        ): Map<String, String>? = unsupported()
+
+        override fun copyMessages(
+            sourceFolderServerId: String,
+            targetFolderServerId: String,
+            messageServerIds: List<String>,
+        ): Map<String, String>? = unsupported()
+
+        override fun search(
+            folderServerId: String,
+            query: String?,
+            requiredFlags: Set<Flag>?,
+            forbiddenFlags: Set<Flag>?,
+            performFullTextSearch: Boolean,
+        ): List<String> = unsupported()
+
+        override fun fetchPart(
+            folderServerId: String,
+            messageServerId: String,
+            part: Part,
+            bodyFactory: BodyFactory,
+        ): Unit = unsupported()
+
+        override fun findByMessageId(folderServerId: String, messageId: String): String? = unsupported()
+
+        override fun uploadMessage(folderServerId: String, message: Message): String? = unsupported()
+
+        override fun sendMessage(message: Message): Unit = unsupported()
+
+        private fun unsupported(): Nothing = throw UnsupportedOperationException()
+    }
+
+    private class FakeMessageFilterRepository : MessageFilterRepository {
+        override fun getFilters(accountId: AccountId): List<MessageFilter> = error("Not implemented")
+
+        override fun saveFilters(accountId: AccountId, filters: List<MessageFilter>): Unit = error("Not implemented")
+
+        override fun removeFilters(accountId: AccountId): Unit = error("Not implemented")
+    }
+
+    private class FakePushFoldersQueryRepository : PushFoldersQueryRepository {
+        override fun observeAllByAccountId(
+            accountId: AccountId,
+        ): Flow<Outcome<List<RemoteFolder>, FolderError>> = flowOf(Outcome.success(emptyList()))
+
+        override suspend fun getAllByAccountId(accountId: AccountId): Outcome<List<RemoteFolder>, FolderError> =
+            Outcome.success(emptyList())
+    }
 
     private class RecordingBackendPusher : BackendPusher {
         var startCount = 0
