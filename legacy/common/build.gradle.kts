@@ -29,6 +29,7 @@ dependencies {
     annotationProcessor(libs.glide.compiler)
 
     testImplementation(projects.core.android.account.fake)
+    testImplementation(projects.core.android.testing)
     testImplementation(libs.robolectric)
     testImplementation(projects.feature.account.fake)
 }

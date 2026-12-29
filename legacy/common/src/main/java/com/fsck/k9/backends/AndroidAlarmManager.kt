@@ -23,6 +23,15 @@ private const val TAG = "AndroidAlarmManager"
 private const val ALARM_ACTION = "com.fsck.k9.backends.ALARM"
 private const val REQUEST_CODE = 1
 
+/**
+ * Android may deliver an inexact alarm late by up to 75% of the time between setting it and its trigger time. So using
+ * 1 / 1.75 = 4 / 7 of the requested delay makes sure the alarm goes off no later than requested.
+ *
+ * See `maxTriggerTime()` in Android's `AlarmManagerService`.
+ */
+private const val INEXACT_DELAY_NUMERATOR = 4
+private const val INEXACT_DELAY_DENOMINATOR = 7
+
 private typealias Callback = () -> Unit
 
 class AndroidAlarmManager(
@@ -64,15 +73,35 @@ class AndroidAlarmManager(
         )
     }
 
+    /**
+     * Set an alarm that goes off at [triggerTime], or earlier if the app isn't allowed to schedule exact alarms.
+     *
+     * Starting with Android 14 the permission to schedule exact alarms is denied by default. Callers use these alarms
+     * to refresh connections before the server closes them. For that being early is fine, but being late is not.
+     */
     override fun setAlarm(triggerTime: Long, callback: Callback) {
         this.callback.set(callback)
 
-        AlarmManagerCompat.setExactAndAllowWhileIdle(
-            alarmManager,
-            AlarmManager.ELAPSED_REALTIME_WAKEUP,
-            triggerTime,
-            pendingIntent,
-        )
+        if (AlarmManagerCompat.canScheduleExactAlarms(alarmManager)) {
+            AlarmManagerCompat.setExactAndAllowWhileIdle(
+                alarmManager,
+                AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                triggerTime,
+                pendingIntent,
+            )
+        } else {
+            AlarmManagerCompat.setAndAllowWhileIdle(
+                alarmManager,
+                AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                getInexactTriggerTime(triggerTime),
+                pendingIntent,
+            )
+        }
+    }
+
+    private fun getInexactTriggerTime(triggerTime: Long): Long {
+        val now = now()
+        return now + (triggerTime - now) * INEXACT_DELAY_NUMERATOR / INEXACT_DELAY_DENOMINATOR
     }
 
     override fun cancelAlarm() {
