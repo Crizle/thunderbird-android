@@ -14,6 +14,7 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountRepository
 import net.thunderbird.feature.account.avatar.AvatarImageRepository
+import net.thunderbird.feature.mail.message.filter.MessageFilterRepository
 
 private const val TAG = "AccountRemover"
 
@@ -30,6 +31,7 @@ class AccountRemover(
     private val unifiedInboxConfigurator: UnifiedInboxConfigurator,
     private val avatarImageRepository: AvatarImageRepository,
     private val messageStoreManager: MessageStoreManager,
+    private val messageFilterRepository: MessageFilterRepository,
     private val logger: Logger,
 ) {
 
@@ -49,6 +51,7 @@ class AccountRemover(
         removeBackend(accountId)
 
         accountRepository.delete(accountId)
+        messageFilterRepository.removeFilters(accountId)
 
         removeCertificates(account)
         Core.setServicesEnabled()

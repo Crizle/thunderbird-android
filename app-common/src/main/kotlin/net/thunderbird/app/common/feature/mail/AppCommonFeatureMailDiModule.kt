@@ -7,12 +7,13 @@ import net.thunderbird.backend.api.folder.RemoteFolderCreator
 import net.thunderbird.backend.imap.DefaultImapRemoteFolderCreatorFactory
 import net.thunderbird.backend.imap.ImapRemoteFolderCreatorFactory
 import net.thunderbird.feature.mail.folder.api.SpecialFolderUpdater
+import net.thunderbird.feature.mail.message.filter.internal.messageFilterDiModule
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 internal val appCommonFeatureMailDiModule = module {
 
-    includes(mailMessageDiModule)
+    includes(mailMessageDiModule, messageFilterDiModule)
 
     factory<SpecialFolderUpdater.Factory> {
         DefaultSpecialFolderUpdaterFactory(

@@ -85,6 +85,7 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.message.MessageId
+import net.thunderbird.feature.mail.message.filter.MessageFilterRepository
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import net.thunderbird.feature.notification.api.NotificationManager
@@ -120,6 +121,7 @@ class MessagingController internal constructor(
     private val notificationManager: NotificationManager,
     outboxFolderManager: OutboxFolderManager,
     accountManager: LegacyAccountManager,
+    messageFilterRepository: MessageFilterRepository,
 ) : MessagingControllerRegistry, MessagingControllerMailChecker {
     private val controllerThread: Thread
 
@@ -130,6 +132,13 @@ class MessagingController internal constructor(
     private val draftOperations: DraftOperations
     private val notificationOperations: NotificationOperations
     private val archiveOperations: ArchiveOperations
+    private val messageFilterOperations = MessageFilterOperations(
+        messagingController = this,
+        messageStoreManager = messageStoreManager,
+        accountManager = accountManager,
+        filterRepository = messageFilterRepository,
+        logger = logger,
+    )
     private val outboxFolderManager: OutboxFolderManager
     private val notificationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val accountManager: LegacyAccountManager
@@ -593,22 +602,18 @@ class MessagingController internal constructor(
 
         val localFolder = loadSyncableLocalFolder(accountId, folderId) ?: return
 
-        val suppressNotifications: Boolean
-        if (notify) {
-            val messageStore = messageStoreManager.getMessageStore(accountId)
-            val lastChecked = messageStore.getFolder(
-                folderId,
-                FolderDetailsAccessor::lastChecked,
-            )
-            suppressNotifications = lastChecked == null
-        } else {
-            suppressNotifications = true
-        }
+        val lastChecked = messageStoreManager.getMessageStore(accountId).getFolder(
+            folderId,
+            FolderDetailsAccessor::lastChecked,
+        )
+        // All messages are new the first time a folder is synchronized
+        val isFirstSync = lastChecked == null
+        val suppressNotifications = !notify || isFirstSync
 
         val folderServerId = localFolder.serverId
         val syncConfig = createSyncConfig(accountId)
         val syncListener =
-            ControllerSyncListener(accountId, listener, suppressNotifications, notificationState)
+            ControllerSyncListener(accountId, listener, suppressNotifications, !isFirstSync, notificationState)
 
         backend.sync(folderServerId, syncConfig, syncListener)
 
@@ -2871,6 +2876,7 @@ class MessagingController internal constructor(
         private val accountId: AccountId,
         private val listener: MessagingListener?,
         private val suppressNotifications: Boolean,
+        private val applyMessageFilters: Boolean,
         private val notificationState: NotificationState,
     ) : SyncListener {
         private val localStore = getLocalStoreOrThrow(accountId)
@@ -2923,9 +2929,14 @@ class MessagingController internal constructor(
             folderServerId: String, messageServerId: String,
             isOldMessage: Boolean,
         ) {
-            // Send a notification of this message
-
             val message = loadMessage(folderServerId, messageServerId)
+
+            if (applyMessageFilters && !isOldMessage && messageFilterOperations.applyFilters(accountId, message)) {
+                // The message is about to leave the inbox
+                return
+            }
+
+            // Send a notification of this message
             val localFolder = message.folder
             if (!suppressNotifications &&
                 notificationStrategy.shouldNotifyForMessage(accountId, localFolder, message, isOldMessage)

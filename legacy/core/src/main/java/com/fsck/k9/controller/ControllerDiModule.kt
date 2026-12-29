@@ -16,6 +16,7 @@ import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.AccountCapabilities
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
+import net.thunderbird.feature.mail.message.filter.MessageFilterRepository
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import net.thunderbird.feature.notification.api.NotificationManager
@@ -43,6 +44,7 @@ internal val controllerDiModule = module {
             get<NotificationManager>(),
             get<OutboxFolderManager>(),
             get<LegacyAccountManager>(),
+            get<MessageFilterRepository>(),
         )
     } binds arrayOf(MessagingControllerRegistry::class)
 

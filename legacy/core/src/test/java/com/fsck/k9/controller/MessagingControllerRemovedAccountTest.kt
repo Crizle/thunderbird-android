@@ -43,6 +43,7 @@ class MessagingControllerRemovedAccountTest : K9RobolectricTest() {
         ),
         FakeOutboxFolderManager(OUTBOX_FOLDER_ID),
         accountManager,
+        mock(),
     )
 
     @After

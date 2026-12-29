@@ -31,6 +31,12 @@
         android:key="composing"
         android:title="@string/account_settings_composition"/>
 
+    <Preference
+        android:icon="@drawable/ic_filter_list"
+        android:key="message_filters"
+        android:title="@string/account_settings_message_filters"
+        />
+
 
     <!-- TODO: Replace with Jetpack Compose settings in #11723 and #11724 -->
     <PreferenceScreen

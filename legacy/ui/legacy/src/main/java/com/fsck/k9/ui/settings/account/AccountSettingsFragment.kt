@@ -46,6 +46,7 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.settings.api.BackgroundAccountRemover
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
+import net.thunderbird.feature.mail.message.filter.MessageFilterLauncher
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.activityViewModel
 import org.koin.core.parameter.parametersOf
@@ -64,6 +65,7 @@ class AccountSettingsFragment : PreferenceFragmentCompat(), ConfirmationDialogFr
     private val notificationSettingsUpdater: NotificationSettingsUpdater by inject()
     private val vibrator: Vibrator by inject()
     private val appNameProvider: AppNameProvider by inject()
+    private val messageFilterLauncher: MessageFilterLauncher by inject()
 
     private val accountManager: LegacyAccountManager by inject()
 
@@ -103,6 +105,7 @@ class AccountSettingsFragment : PreferenceFragmentCompat(), ConfirmationDialogFr
         initializeSyncAndNotifications()
         initializeFetchingMail()
         initializeSendingMail()
+        initializeMessageFilters()
         initializeSearch()
         initializeIncomingServer()
         initializeOutgoingServer()
@@ -202,6 +205,12 @@ class AccountSettingsFragment : PreferenceFragmentCompat(), ConfirmationDialogFr
                 target = FeatureLauncherTarget.AccountFetchingMailSettings(accountId),
                 launcher = launcherForActivityResult,
             )
+        }
+    }
+
+    private fun initializeMessageFilters() {
+        findPreference<Preference>(PREFERENCE_MESSAGE_FILTERS)?.onClick {
+            messageFilterLauncher.launch(requireActivity(), accountId)
         }
     }
 
@@ -529,6 +538,7 @@ class AccountSettingsFragment : PreferenceFragmentCompat(), ConfirmationDialogFr
         private const val PREFERENCE_READING_MAIL = "reading_mail"
         private const val PREFERENCE_SYNC_AND_NOTIFICATIONS = "sync_and_notifications"
         private const val PREFERENCE_FETCHING_MAIL = "fetching_mail"
+        private const val PREFERENCE_MESSAGE_FILTERS = "message_filters"
         private const val PREFERENCE_SENDING_MAIL = "composing"
         private const val PREFERENCE_SEARCH = "search"
         private const val PREFERENCE_INCOMING_SERVER = "incoming"

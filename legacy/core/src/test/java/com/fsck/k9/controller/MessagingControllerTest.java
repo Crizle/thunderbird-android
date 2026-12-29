@@ -42,6 +42,7 @@ import net.thunderbird.feature.mail.folder.FolderId;
 import net.thunderbird.feature.mail.folder.FolderIdFactory;
 import net.thunderbird.feature.mail.message.MessageId;
 import net.thunderbird.feature.mail.message.MessageIdFactory;
+import net.thunderbird.feature.mail.message.filter.MessageFilterRepository;
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider;
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager;
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider;
@@ -170,7 +171,8 @@ public class MessagingControllerTest extends K9RobolectricTest {
             syncLogger,
             notificationManager,
             fakeOutboxFolderManager,
-            accountManager
+            accountManager,
+            mock(MessageFilterRepository.class)
         );
 
         configureAccount();

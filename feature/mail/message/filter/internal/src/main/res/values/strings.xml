@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="message_filter_title">Message filters</string>
+    <string name="message_filter_new_title">New filter</string>
+    <string name="message_filter_edit_title">Edit filter</string>
+    <string name="message_filter_description">Filters run on new unread messages in the inbox, from top to bottom. A filter that moves or deletes a message is the last one to run for it.</string>
+    <string name="message_filter_add">Add filter</string>
+    <string name="message_filter_back">Back</string>
+    <string name="message_filter_save">Save</string>
+    <string name="message_filter_cancel">Cancel</string>
+    <string name="message_filter_delete">Delete filter</string>
+    <string name="message_filter_delete_title">Delete this filter?</string>
+    <string name="message_filter_delete_text">Messages that it already changed stay as they are.</string>
+    <string name="message_filter_name">Filter name</string>
+    <string name="message_filter_section_conditions">When a message matches</string>
+    <string name="message_filter_match_all">All of these conditions</string>
+    <string name="message_filter_match_any">Any of these conditions</string>
+    <string name="message_filter_add_condition">Add condition</string>
+    <string name="message_filter_remove_condition">Remove condition</string>
+    <string name="message_filter_condition_value">Text to look for</string>
+    <string name="message_filter_field_from">From</string>
+    <string name="message_filter_field_subject">Subject</string>
+    <string name="message_filter_field_to">To</string>
+    <string name="message_filter_field_cc">Cc</string>
+    <string name="message_filter_field_to_or_cc">To or Cc</string>
+    <string name="message_filter_operator_contains">contains</string>
+    <string name="message_filter_operator_does_not_contain">doesn’t contain</string>
+    <string name="message_filter_operator_is">is</string>
+    <string name="message_filter_operator_is_not">isn’t</string>
+    <string name="message_filter_operator_begins_with">begins with</string>
+    <string name="message_filter_operator_ends_with">ends with</string>
+    <string name="message_filter_section_actions">Do this</string>
+    <string name="message_filter_tag">Tag</string>
+    <string name="message_filter_tag_none">No tag</string>
+    <string name="message_filter_add_star">Add star</string>
+    <string name="message_filter_mark_as_read">Mark as read</string>
+    <string name="message_filter_destination">Move to</string>
+    <string name="message_filter_destination_inbox">Keep in inbox</string>
+    <string name="message_filter_destination_trash">Delete message</string>
+    <string name="message_filter_destination_missing">Folder not found</string>
+</resources>
