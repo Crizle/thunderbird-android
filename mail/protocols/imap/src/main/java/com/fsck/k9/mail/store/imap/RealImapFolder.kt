@@ -763,6 +763,14 @@ internal class RealImapFolder(
         }
     }
 
+    private fun setLabel(message: ImapMessage, keyword: String) {
+        val label = Flag.fromLabelKeyword(keyword) ?: return
+
+        message.setFlag(label, true)
+        // The server stores this keyword, so we can also use it for other messages
+        internalImapStore.getPermanentFlagsIndex().add(label)
+    }
+
     // Returns value of body field
     @Throws(MessagingException::class)
     private fun handleFetchResponse(message: ImapMessage, fetchList: ImapList): Any? {
@@ -799,10 +807,7 @@ internal class RealImapFolder(
                             message.setFlag(Flag.DRAFT, true)
                         }
 
-                        else -> Flag.fromLabelKeyword(flag)?.let { label ->
-                            message.setFlag(label, true)
-                            internalImapStore.getPermanentFlagsIndex().add(label)
-                        }
+                        else -> setLabel(message, flag)
                     }
                 }
             }

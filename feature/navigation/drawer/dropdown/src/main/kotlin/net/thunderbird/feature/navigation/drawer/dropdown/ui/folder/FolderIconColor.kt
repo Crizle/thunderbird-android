@@ -15,6 +15,7 @@ private const val DARK_SURFACE_LUMINANCE = 0.5f
 /**
  * Folder icon colors that follow the desktop folder pane, where each special folder has its own color.
  */
+@Suppress("MagicNumber")
 private enum class FolderIconColor(val light: Color, val dark: Color) {
     INBOX(light = Color(0xFF1373D9), dark = Color(0xFF4CB1F9)),
     OUTBOX(light = Color(0xFF25A6A0), dark = Color(0xFFA3ECE3)),

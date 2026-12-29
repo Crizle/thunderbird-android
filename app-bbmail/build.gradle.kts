@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.crizle.bbmail"
         testApplicationId = "io.github.crizle.bbmail.tests"
 
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
 
         buildConfigField("String", "CLIENT_INFO_APP_NAME", "\"BB Mail\"")
     }
@@ -168,6 +168,8 @@ dependencies {
     testImplementation(projects.feature.thundermail.internal)
 
     testImplementation(libs.appauth)
+    testImplementation(libs.mockito.core)
+    testImplementation(libs.mockito.kotlin)
     testImplementation(libs.robolectric)
 }
 

@@ -11,6 +11,7 @@
     <dimen name="messageListStartKeyline">72dp</dimen>
     <dimen name="messageListContactPictureSize">40dp</dimen>
     <dimen name="messageListHorizontalPadding">16dp</dimen>
+    <dimen name="messageListCardStartPadding">22dp</dimen>
 
     <!-- Message list density: compact -->
     <dimen name="messageListCompactVerticalPadding">4dp</dimen>

@@ -4,6 +4,8 @@
     <declare-styleable name="K9Styles">
         <attr name="textColorPrimaryRecipientDropdown" format="reference" />
         <attr name="textColorSecondaryRecipientDropdown" format="reference" />
+        <!-- Show messages like the "cards view" of the desktop client -->
+        <attr name="messageListCardStyle" format="boolean" />
         <attr name="messageListSwipeSelectColor" format="reference|color" />
         <attr name="messageListSwipeToggleReadColor" format="reference|color" />
         <attr name="messageListSwipeToggleStarColor" format="reference|color" />

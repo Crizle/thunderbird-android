@@ -17,6 +17,7 @@ import androidx.annotation.DimenRes
 import androidx.constraintlayout.widget.Guideline
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.DrawableCompat
+import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons
 import com.fsck.k9.FontSizes
@@ -58,6 +59,10 @@ class MessageViewHolder(
     val starClickAreaView: View = view.findViewById(R.id.star_click_area)
     val attachmentView: ImageView = view.findViewById(R.id.attachment)
     val statusView: ImageView = view.findViewById(R.id.status)
+
+    // Only part of the card layout
+    val cardSecondLineView: MaterialTextView? = view.findViewById(R.id.card_second_line)
+    val readStatusView: View? = view.findViewById(R.id.read_status)
 
     @Suppress("LongMethod", "CyclomaticComplexMethod")
     fun bind(messageListItem: MessageListItem, isActive: Boolean, isSelected: Boolean) {
@@ -115,19 +120,17 @@ class MessageViewHolder(
             }
             itemView.setBackgroundColor(selectBackgroundColor(isSelected, isRead, isActive))
             updateWithThreadCount(displayThreadCount)
-            val beforePreviewText = SpannableStringBuilder(tags.toChipsText(res))
-                .append(if (appearance.senderAboveSubject) subject else displayName)
-            val messageStringBuilder = SpannableStringBuilder(beforePreviewText)
-            if (appearance.previewLines > 0) {
-                val preview = getPreview(isMessageEncrypted, previewText)
-                if (preview.isNotEmpty()) {
-                    messageStringBuilder.append(" – ").append(preview)
-                }
+            if (cardSecondLineView != null) {
+                bindCardLines(
+                    view = cardSecondLineView,
+                    messageListItem = messageListItem,
+                    secondLineText = if (appearance.senderAboveSubject) subject else displayName,
+                    textColor = foregroundColor,
+                    previewTextColor = selectPreviewTextColor(isActive, isSelected),
+                )
+            } else {
+                bindSecondLine(messageListItem, subject, foregroundColor, isActive, isSelected)
             }
-            previewView.setTextColor(foregroundColor)
-            previewView.setText(messageStringBuilder, TextView.BufferType.SPANNABLE)
-
-            formatPreviewText(previewView, beforePreviewText, isRead, isActive, isSelected)
 
             subjectView.typeface = Typeface.create(subjectView.typeface, maybeBoldTypeface)
             subjectView.setTextColor(foregroundColor)
@@ -151,10 +154,62 @@ class MessageViewHolder(
             if (statusHolder != null) {
                 statusView.setImageDrawable(statusHolder)
                 statusView.isVisible = true
+                if (cardSecondLineView != null) {
+                    statusView.setColorFilter(if (isAnswered) colors.replied else colors.forwarded)
+                }
             } else {
                 statusView.isVisible = false
             }
         }
+    }
+
+    private fun bindSecondLine(
+        messageListItem: MessageListItem,
+        subject: String,
+        foregroundColor: Int,
+        isActive: Boolean,
+        isSelected: Boolean,
+    ) = with(messageListItem) {
+        val appearance = appearance()
+        val beforePreviewText = SpannableStringBuilder(tags.toChipsText(res))
+            .append(if (appearance.senderAboveSubject) subject else displayName)
+        val messageStringBuilder = SpannableStringBuilder(beforePreviewText)
+        if (appearance.previewLines > 0) {
+            val preview = getPreview(isMessageEncrypted, previewText)
+            if (preview.isNotEmpty()) {
+                messageStringBuilder.append(" – ").append(preview)
+            }
+        }
+        previewView.setTextColor(foregroundColor)
+        previewView.setText(messageStringBuilder, TextView.BufferType.SPANNABLE)
+
+        formatPreviewText(previewView, beforePreviewText, isRead, isActive, isSelected)
+    }
+
+    /**
+     * Shows the text below the first line like the desktop client's cards: a line of its own for the subject, and the
+     * tags together with the preview below it.
+     */
+    private fun bindCardLines(
+        view: MaterialTextView,
+        messageListItem: MessageListItem,
+        secondLineText: CharSequence,
+        textColor: Int,
+        previewTextColor: Int,
+    ) = with(messageListItem) {
+        readStatusView?.isInvisible = isRead
+
+        view.text = secondLineText
+        view.setTextColor(textColor)
+        view.typeface = Typeface.create(view.typeface, if (isRead) Typeface.NORMAL else Typeface.BOLD)
+
+        val tagsAndPreview = SpannableStringBuilder(tags.toChipsText(res))
+        if (appearance().previewLines > 0) {
+            tagsAndPreview.append(getPreview(isMessageEncrypted, previewText))
+        }
+        previewView.text = tagsAndPreview
+        previewView.setTextColor(previewTextColor)
+        previewView.isVisible = tagsAndPreview.isNotEmpty()
     }
 
     private fun buildSubject(
@@ -292,7 +347,12 @@ class MessageViewHolder(
             contactPictureContainerClickListener: View.OnClickListener,
             starClickListener: View.OnClickListener,
         ): MessageViewHolder {
-            val view = layoutInflater.inflate(R.layout.message_list_item, parent, false)
+            val layoutResId = if (theme.isMessageListCardStyle()) {
+                R.layout.message_list_item_card
+            } else {
+                R.layout.message_list_item
+            }
+            val view = layoutInflater.inflate(layoutResId, parent, false)
             view.setOnClickListener(onClickListener)
             view.setOnLongClickListener(onLongClickListener)
 
@@ -344,6 +404,11 @@ class MessageViewHolder(
             }
 
             fontSizes.setViewTextSize(holder.dateView, fontSizes.messageListDate)
+
+            holder.cardSecondLineView?.let { view ->
+                val size = if (senderAboveSubject) fontSizes.messageListSubject else fontSizes.messageListSender
+                fontSizes.setViewTextSize(view, size)
+            }
         }
 
         private fun applyDensityValue(holder: MessageViewHolder, density: UiDensity, res: Resources) {

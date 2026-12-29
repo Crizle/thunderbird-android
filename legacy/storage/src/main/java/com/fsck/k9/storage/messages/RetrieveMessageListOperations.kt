@@ -251,7 +251,10 @@ private class CursorMessageAccessor(
     override val threadCount: Int
         get() = if (includesThreadCount) cursor.getInt(17) else 0
     override val labels: Set<Flag>
-        get() = Flag.parseNames(cursor.getString(if (includesThreadCount) 18 else 17)) intersect Flag.LABEL_KEYWORDS.keys
+        get() {
+            val flags = Flag.parseNames(cursor.getString(cursor.getColumnIndexOrThrow("flags")))
+            return flags intersect Flag.LABEL_KEYWORDS.keys
+        }
 }
 
 private val AGGREGATED_MESSAGES_COLUMNS = arrayOf(

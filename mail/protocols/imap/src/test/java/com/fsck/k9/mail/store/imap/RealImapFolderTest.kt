@@ -1117,6 +1117,23 @@ class RealImapFolderTest {
     }
 
     @Test
+    fun `fetch() with label keywords should set labels`() = runTest {
+        val folder = createFolder("Folder")
+        prepareImapFolderForOpen(OpenMode.READ_ONLY)
+        folder.open(OpenMode.READ_ONLY)
+        val messages = createImapMessages("1")
+        val fetchProfile = createFetchProfile(FetchProfile.Item.FLAGS)
+        whenever(imapConnection.readResponse(anyOrNull()))
+            .thenReturn(createImapResponse("* 1 FETCH (FLAGS (\\Seen \$label1 \$Label4 other) UID 1)"))
+            .thenReturn(createImapResponse("x OK"))
+
+        folder.fetch(messages, fetchProfile, null, MAX_DOWNLOAD_SIZE)
+
+        verify(messages[0]).setFlag(Flag.LABEL_1, true)
+        verify(messages[0]).setFlag(Flag.LABEL_4, true)
+    }
+
+    @Test
     fun `fetchPart() on closed folder should throw`() {
         val folder = createFolder("Folder")
         val message = createImapMessage("1")
