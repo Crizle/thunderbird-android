@@ -47,7 +47,7 @@ class MessageListCardTest {
 
         assertThat(testSubject.subjectView.text.toString()).isEqualTo("Sender")
         assertThat(testSubject.cardSecondLineView?.text.toString()).isEqualTo("Subject")
-        assertThat(testSubject.previewView.text.toString()).isEqualTo("\u00A0Work\u00A0 Preview")
+        assertThat(testSubject.previewView.text.toString()).isEqualTo("Work Preview")
         assertThat(testSubject.readStatusView?.visibility).isEqualTo(View.VISIBLE)
     }
 
