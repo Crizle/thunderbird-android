@@ -317,7 +317,7 @@ class CommandSync(
         "\$draft" -> Flag.DRAFT
         "\$answered" -> Flag.ANSWERED
         "\$forwarded" -> Flag.FORWARDED
-        else -> null
+        else -> Flag.fromLabelKeyword(this)
     }
 
     private fun BackendFolder.saveQueryState(queryState: String?) {

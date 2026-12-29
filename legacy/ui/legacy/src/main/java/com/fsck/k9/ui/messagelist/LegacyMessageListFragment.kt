@@ -9,6 +9,7 @@ import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import android.view.SubMenu
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
@@ -74,6 +75,7 @@ import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.MessageListF
 import com.fsck.k9.ui.messagelist.debug.AuthDebugActions
 import com.fsck.k9.ui.messagelist.item.MessageViewHolder
 import com.fsck.k9.ui.messageview.LastSelectedFolderStore
+import com.fsck.k9.ui.tag.MessageTag
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.BaseTransientBottomBar.BaseCallback
 import com.google.android.material.snackbar.Snackbar
@@ -1546,6 +1548,7 @@ class LegacyMessageListFragment :
 
         actionModeCallback.showMarkAsRead(notAllRead)
         actionModeCallback.showFlag(notAllStarred)
+        actionModeCallback.updateCheckedTags()
     }
 
     private fun setFlag(messageListItem: MessageListItem, flag: Flag, newState: Boolean) {
@@ -2578,6 +2581,7 @@ class LegacyMessageListFragment :
         private var markAsUnread: MenuItem? = null
         private var flag: MenuItem? = null
         private var unflag: MenuItem? = null
+        private var tagMenu: SubMenu? = null
         private var disableMarkAsRead = false
         private var disableFlag = false
 
@@ -2587,6 +2591,8 @@ class LegacyMessageListFragment :
             markAsUnread = menu.findItem(R.id.mark_as_unread)
             flag = menu.findItem(R.id.flag)
             unflag = menu.findItem(R.id.unflag)
+            tagMenu = menu.findItem(R.id.tag).subMenu
+            updateCheckedTags()
 
             // we don't support cross account actions atm
             if (!isSingleAccountMode) {
@@ -2619,6 +2625,7 @@ class LegacyMessageListFragment :
             markAsUnread = null
             flag = null
             unflag = null
+            tagMenu = null
 
             adapter.clearSelected()
         }
@@ -2649,6 +2656,7 @@ class LegacyMessageListFragment :
                 menu.findItem(R.id.archive).isVisible = false
                 menu.findItem(R.id.copy).isVisible = false
                 menu.findItem(R.id.flag).isVisible = false
+                menu.findItem(R.id.tag).isVisible = false
                 menu.findItem(R.id.unflag).isVisible = false
                 menu.findItem(R.id.spam).isVisible = false
                 menu.findItem(R.id.move).isVisible = false
@@ -2688,6 +2696,17 @@ class LegacyMessageListFragment :
             if (!disableMarkAsRead) {
                 markAsRead?.isVisible = show
                 markAsUnread?.isVisible = !show
+            }
+        }
+
+        /**
+         * Shows a tag as checked if all selected messages have it.
+         */
+        fun updateCheckedTags() {
+            val selectedMessages = adapter.selectedMessages
+            for (tag in MessageTag.entries) {
+                tagMenu?.findItem(tag.menuItemId)?.isChecked =
+                    selectedMessages.isNotEmpty() && selectedMessages.all { tag in it.tags }
             }
         }
 
@@ -2760,7 +2779,11 @@ class LegacyMessageListFragment :
                     true
                 }
 
-                else -> return false
+                else -> {
+                    val tag = MessageTag.fromMenuItemId(item.itemId) ?: return false
+                    setFlagForSelected(tag.flag, !item.isChecked)
+                    true
+                }
             }
 
             if (endSelectionMode) {

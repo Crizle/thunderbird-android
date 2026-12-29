@@ -7,6 +7,7 @@ import com.fsck.k9.contacts.ContactLetterBitmapCreator
 import com.fsck.k9.helper.MessageHelper
 import com.fsck.k9.ui.helper.DisplayAddressHelper
 import com.fsck.k9.ui.helper.toItemIdentifier
+import com.fsck.k9.ui.tag.MessageTag
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
@@ -66,6 +67,7 @@ class MessageListItemMapper(
             contactColor = displayAddress?.let { displayAddress ->
                 contactLetterBitmapCreator?.calcUnknownContactColor(displayAddress)
             } ?: -1,
+            tags = MessageTag.fromFlags(message.labels),
         )
     }
 

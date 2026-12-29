@@ -7,6 +7,7 @@ import app.k9mail.legacy.message.extractors.PreviewResult
 import com.fsck.k9.mail.Address
 import com.fsck.k9.mailstore.DatabasePreviewType
 import com.fsck.k9.mailstore.LockableDatabase
+import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
@@ -45,7 +46,8 @@ SELECT
   answered,
   forwarded,
   attachment_count,
-  root
+  root,
+  flags
 FROM messages
 JOIN threads ON (threads.message_id = messages.id)
 LEFT JOIN FOLDERS ON (folders.id = messages.folder_id)
@@ -102,7 +104,8 @@ SELECT
   aggregated.forwarded AS forwarded,
   aggregated.attachment_count AS attachment_count,
   root,
-  aggregated.thread_count AS thread_count
+  aggregated.thread_count AS thread_count,
+  aggregated.flags AS flags
 FROM (
   SELECT
     threads.root AS thread_root,
@@ -113,7 +116,8 @@ FROM (
     MIN(answered) AS answered,
     MIN(forwarded) AS forwarded,
     SUM(attachment_count) AS attachment_count,
-    COUNT(threads.root) AS thread_count
+    COUNT(threads.root) AS thread_count,
+    GROUP_CONCAT(flags) AS flags
   FROM messages
   JOIN threads ON (threads.message_id = messages.id)
   JOIN folders ON (folders.id = messages.folder_id)
@@ -174,7 +178,8 @@ SELECT
   answered,
   forwarded,
   attachment_count,
-  root
+  root,
+  flags
 FROM threads
 JOIN messages ON (messages.id = threads.message_id)
 LEFT JOIN FOLDERS ON (folders.id = messages.folder_id)
@@ -245,6 +250,8 @@ private class CursorMessageAccessor(
         get() = cursor.getLong(16)
     override val threadCount: Int
         get() = if (includesThreadCount) cursor.getInt(17) else 0
+    override val labels: Set<Flag>
+        get() = Flag.parseNames(cursor.getString(if (includesThreadCount) 18 else 17)) intersect Flag.LABEL_KEYWORDS.keys
 }
 
 private val AGGREGATED_MESSAGES_COLUMNS = arrayOf(

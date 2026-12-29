@@ -894,8 +894,7 @@ public class LocalStore {
             throws MessagingException {
 
         final List<Long> legacyMessageIds = toLegacyMessageIds(messageIds);
-        final ContentValues cv = new ContentValues();
-        cv.put(getColumnNameForFlag(flag), newState);
+        final String assignment = createFlagAssignment(flag, newState);
 
         doBatchSetSelection(new BatchSetSelection() {
 
@@ -912,7 +911,7 @@ public class LocalStore {
             @Override
             public void doDbWork(SQLiteDatabase db, String selectionSet, String[] selectionArgs) {
 
-                db.update("messages", cv, "empty = 0 AND id" + selectionSet,
+                db.execSQL("UPDATE messages SET " + assignment + " WHERE empty = 0 AND id" + selectionSet,
                         selectionArgs);
             }
 
@@ -941,7 +940,7 @@ public class LocalStore {
     public void setFlagForThreads(final List<Long> threadRootIds, Flag flag, final boolean newState)
             throws MessagingException {
 
-        final String flagColumn = getColumnNameForFlag(flag);
+        final String assignment = createFlagAssignment(flag, newState);
 
         doBatchSetSelection(new BatchSetSelection() {
 
@@ -958,7 +957,7 @@ public class LocalStore {
             @Override
             public void doDbWork(SQLiteDatabase db, String selectionSet, String[] selectionArgs) {
 
-                db.execSQL("UPDATE messages SET " + flagColumn + " = " + ((newState) ? "1" : "0") +
+                db.execSQL("UPDATE messages SET " + assignment +
                         " WHERE id IN (" +
                         "SELECT m.id FROM threads t " +
                         "LEFT JOIN messages m ON (t.message_id = m.id) " +
@@ -1116,6 +1115,14 @@ public class LocalStore {
                 return messages;
             }
         });
+    }
+
+    private static String createFlagAssignment(Flag flag, boolean newState) {
+        if (MessageLabelSql.isLabel(flag)) {
+            return MessageLabelSql.createAssignment(flag, newState);
+        }
+
+        return getColumnNameForFlag(flag) + " = " + (newState ? "1" : "0");
     }
 
     public static String getColumnNameForFlag(Flag flag) {

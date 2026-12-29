@@ -27,6 +27,7 @@ import com.fsck.k9.ui.R
 import com.fsck.k9.ui.messagelist.MessageListAppearance
 import com.fsck.k9.ui.messagelist.MessageListItem
 import com.fsck.k9.ui.messagelist.MessageListItemKey
+import com.fsck.k9.ui.tag.toChipsText
 import com.google.android.material.textview.MaterialTextView
 import java.util.Locale
 import kotlin.math.max
@@ -114,7 +115,8 @@ class MessageViewHolder(
             }
             itemView.setBackgroundColor(selectBackgroundColor(isSelected, isRead, isActive))
             updateWithThreadCount(displayThreadCount)
-            val beforePreviewText = if (appearance.senderAboveSubject) subject else displayName
+            val beforePreviewText = SpannableStringBuilder(tags.toChipsText(res))
+                .append(if (appearance.senderAboveSubject) subject else displayName)
             val messageStringBuilder = SpannableStringBuilder(beforePreviewText)
             if (appearance.previewLines > 0) {
                 val preview = getPreview(isMessageEncrypted, previewText)

@@ -106,6 +106,6 @@ class CommandSetFlag(
         Flag.DRAFT -> "\$draft"
         Flag.ANSWERED -> "\$answered"
         Flag.FORWARDED -> "\$forwarded"
-        else -> error("Unsupported flag: $name")
+        else -> Flag.LABEL_KEYWORDS[this] ?: error("Unsupported flag: $name")
     }
 }

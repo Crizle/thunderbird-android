@@ -70,6 +70,13 @@ class PermanentFlagsResponse {
                     canCreateKeywords = true;
                     break;
                 }
+                default: {
+                    Flag label = Flag.fromLabelKeyword(flag);
+                    if (label != null) {
+                        flags.add(label);
+                    }
+                    break;
+                }
             }
         }
 

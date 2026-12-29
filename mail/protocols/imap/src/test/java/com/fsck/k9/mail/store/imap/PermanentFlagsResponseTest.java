@@ -20,7 +20,8 @@ public class PermanentFlagsResponseTest {
         PermanentFlagsResponse result = PermanentFlagsResponse.parse(response);
 
         assertNotNull(result);
-        assertEquals(newSet(Flag.ANSWERED, Flag.FLAGGED, Flag.DELETED, Flag.SEEN, Flag.FORWARDED), result.getFlags());
+        assertEquals(newSet(Flag.ANSWERED, Flag.FLAGGED, Flag.DELETED, Flag.SEEN, Flag.FORWARDED,
+                Flag.LABEL_1), result.getFlags());
     }
 
     @Test
@@ -105,5 +106,15 @@ public class PermanentFlagsResponseTest {
         PermanentFlagsResponse result = PermanentFlagsResponse.parse(response);
 
         assertNull(result);
+    }
+
+    @Test
+    public void parse_withLabelKeywords_shouldExtractLabels() throws Exception {
+        ImapResponse response = createImapResponse("* OK [PERMANENTFLAGS (\\Seen $label1 $Label4 other)] Flags permitted.");
+
+        PermanentFlagsResponse result = PermanentFlagsResponse.parse(response);
+
+        assertNotNull(result);
+        assertEquals(newSet(Flag.SEEN, Flag.LABEL_1, Flag.LABEL_4), result.getFlags());
     }
 }

@@ -52,4 +52,14 @@ private class CacheAwareMessageDetailsAccessor(
                 ?: cache.getFlagForThread(message.threadRoot, Flag.FORWARDED)
                 ?: message.isForwarded
         }
+
+    override val labels: Set<Flag>
+        get() {
+            val storedLabels = message.labels
+            return Flag.LABEL_KEYWORDS.keys.filterTo(mutableSetOf()) { label ->
+                cache.getFlagForMessage(message.id, label)
+                    ?: cache.getFlagForThread(message.threadRoot, label)
+                    ?: (label in storedLabels)
+            }
+        }
 }

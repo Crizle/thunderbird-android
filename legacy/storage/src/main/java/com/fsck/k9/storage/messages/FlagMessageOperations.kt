@@ -86,11 +86,7 @@ internal class FlagMessageOperations(private val lockableDatabase: LockableDatab
         ).use { cursor ->
             if (!cursor.moveToFirst()) error("Message not found $folderId:$messageServerId")
 
-            if (!cursor.isNull(0)) {
-                cursor.getString(0).split(',').map { flagString -> Flag.valueOf(flagString) }.toSet()
-            } else {
-                emptySet()
-            }
+            Flag.parseNames(cursor.getString(0))
         }
     }
 

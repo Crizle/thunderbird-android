@@ -3018,6 +3018,7 @@ class MessagingController internal constructor(
 
     companion object {
         val SYNC_FLAGS: Set<Flag> = EnumSet.of(Flag.SEEN, Flag.FLAGGED, Flag.ANSWERED, Flag.FORWARDED)
+            .apply { addAll(Flag.LABEL_KEYWORDS.keys) }
 
         private const val FOLDER_LIST_STALENESS_THRESHOLD = 30 * 60 * 1000L
 

@@ -222,4 +222,26 @@ class ImapUtilityTest {
         )
             .isEqualTo("\\Seen \\Flagged \\Deleted")
     }
+
+    @Test
+    fun `combineFlags with supported labels`() {
+        val result = ImapUtility.combineFlags(
+            flags = listOf(Flag.SEEN, Flag.LABEL_1, Flag.LABEL_5),
+            canCreateForwardedFlag = false,
+            supportedLabels = setOf(Flag.LABEL_1, Flag.LABEL_5),
+        )
+
+        assertThat(result).isEqualTo($$"\\Seen $label1 $label5")
+    }
+
+    @Test
+    fun `combineFlags ignores unsupported labels`() {
+        val result = ImapUtility.combineFlags(
+            flags = listOf(Flag.LABEL_1, Flag.LABEL_2),
+            canCreateForwardedFlag = false,
+            supportedLabels = setOf(Flag.LABEL_2),
+        )
+
+        assertThat(result).isEqualTo($$"$label2")
+    }
 }

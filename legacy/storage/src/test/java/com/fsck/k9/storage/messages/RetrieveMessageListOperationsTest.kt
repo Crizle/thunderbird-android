@@ -13,6 +13,7 @@ import com.fsck.k9.mail.Address
 import com.fsck.k9.mailstore.DatabasePreviewType
 import com.fsck.k9.storage.RobolectricTest
 import net.thunderbird.components.core.logging.testing.TestLogger
+import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
@@ -522,5 +523,33 @@ class RetrieveMessageListOperationsTest : RobolectricTest() {
             sortOrder = "date DESC, id DESC",
             mapper,
         )
+    }
+
+    @Test
+    fun `getMessages() should return labels and ignore other flags`() {
+        val folderId = sqliteDatabase.createFolder()
+        val messageId = sqliteDatabase.createMessage(
+            folderId,
+            uid = "uid1",
+            flags = "X_DOWNLOADED_FULL,LABEL_1,UNKNOWN,LABEL_3",
+        )
+        sqliteDatabase.createThread(messageId)
+
+        val result = getMessagesFromFolder(folderId) { message -> message.labels }
+
+        assertThat(result).containsExactly(setOf(Flag.LABEL_1, Flag.LABEL_3))
+    }
+
+    @Test
+    fun `getThreadedMessages() should combine the labels of all messages in a thread`() {
+        val folderId = sqliteDatabase.createFolder()
+        val messageId1 = sqliteDatabase.createMessage(folderId, uid = "uid1", flags = "LABEL_1")
+        val threadId1 = sqliteDatabase.createThread(messageId1)
+        val messageId2 = sqliteDatabase.createMessage(folderId, uid = "uid2", flags = "LABEL_2,X_DOWNLOADED_FULL")
+        sqliteDatabase.createThread(messageId2, root = threadId1, parent = threadId1)
+
+        val result = getThreadedMessagesFromFolder(folderId) { message -> message.labels }
+
+        assertThat(result).containsExactly(setOf(Flag.LABEL_1, Flag.LABEL_2))
     }
 }

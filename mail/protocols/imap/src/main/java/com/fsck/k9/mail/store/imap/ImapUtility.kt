@@ -126,7 +126,11 @@ internal object ImapUtility {
             .replace(oldValue = "\"", newValue = "\\\"") + "\""
     }
 
-    internal fun combineFlags(flags: Iterable<Flag>, canCreateForwardedFlag: Boolean): String {
+    internal fun combineFlags(
+        flags: Iterable<Flag>,
+        canCreateForwardedFlag: Boolean,
+        supportedLabels: Set<Flag> = emptySet(),
+    ): String {
         return flags.mapNotNull { flag ->
             when (flag) {
                 Flag.SEEN -> "\\Seen"
@@ -135,6 +139,7 @@ internal object ImapUtility {
                 Flag.FLAGGED -> "\\Flagged"
                 Flag.FORWARDED -> if (canCreateForwardedFlag) $$"$Forwarded" else null
                 Flag.DRAFT -> "\\Draft"
+                in supportedLabels -> Flag.LABEL_KEYWORDS[flag]
                 else -> null
             }
         }.joinToString(" ")

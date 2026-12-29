@@ -12,6 +12,24 @@ enum class Flag {
     RECENT,
     FORWARDED,
 
+    // The five standard message tags of the desktop client. On the server they are the keywords `$label1` to `$label5`.
+    // These names are stored in the database, so don't rename them.
+
+    /** Important */
+    LABEL_1,
+
+    /** Work */
+    LABEL_2,
+
+    /** Personal */
+    LABEL_3,
+
+    /** To Do */
+    LABEL_4,
+
+    /** Later */
+    LABEL_5,
+
     // The following flags are for internal library use only.
 
     /**
@@ -65,4 +83,35 @@ enum class Flag {
      * This flag is added to messages when their subject is overridden with a decrypted one in the database.
      */
     X_SUBJECT_DECRYPTED,
+    ;
+
+    companion object {
+        /**
+         * Message tags and the keywords that represent them on the server.
+         */
+        val LABEL_KEYWORDS: Map<Flag, String> = mapOf(
+            LABEL_1 to $$"$label1",
+            LABEL_2 to $$"$label2",
+            LABEL_3 to $$"$label3",
+            LABEL_4 to $$"$label4",
+            LABEL_5 to $$"$label5",
+        )
+
+        /**
+         * Returns the message tag for a server [keyword], or `null` if the keyword isn't a supported tag.
+         */
+        @JvmStatic
+        fun fromLabelKeyword(keyword: String): Flag? {
+            return LABEL_KEYWORDS.entries.firstOrNull { it.value.equals(keyword, ignoreCase = true) }?.key
+        }
+
+        /**
+         * Parses a comma separated list of flag names. Empty and unknown names are ignored.
+         */
+        fun parseNames(names: String?): Set<Flag> {
+            if (names.isNullOrBlank()) return emptySet()
+
+            return names.split(',').mapNotNull { name -> entries.firstOrNull { it.name == name } }.toSet()
+        }
+    }
 }

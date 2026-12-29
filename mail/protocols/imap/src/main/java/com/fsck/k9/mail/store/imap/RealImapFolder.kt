@@ -185,6 +185,11 @@ internal class RealImapFolder(
         canCreateKeywords = permanentFlagsResponse.canCreateKeywords()
     }
 
+    private fun getSupportedLabels(): Set<Flag> {
+        val labels = Flag.LABEL_KEYWORDS.keys
+        return if (canCreateKeywords) labels else labels intersect internalImapStore.getPermanentFlagsIndex()
+    }
+
     private fun handleSelectOrExamineOkResponse(response: ImapResponse) {
         val selectOrExamineResponse = SelectOrExamineResponse.parse(response) ?: return // This shouldn't happen
         if (selectOrExamineResponse.hasOpenMode()) {
@@ -793,6 +798,11 @@ internal class RealImapFolder(
                         flag.equals("\\Draft", ignoreCase = true) -> {
                             message.setFlag(Flag.DRAFT, true)
                         }
+
+                        else -> Flag.fromLabelKeyword(flag)?.let { label ->
+                            message.setFlag(label, true)
+                            internalImapStore.getPermanentFlagsIndex().add(label)
+                        }
                     }
                 }
             }
@@ -1042,6 +1052,7 @@ internal class RealImapFolder(
                 val combinedFlags = ImapUtility.combineFlags(
                     message.flags,
                     canCreateForwardedFlag,
+                    getSupportedLabels(),
                 )
                 val command = String.format(
                     Locale.US,
@@ -1206,7 +1217,7 @@ internal class RealImapFolder(
             internalImapStore.getPermanentFlagsIndex().contains(Flag.FORWARDED)
 
         try {
-            val combinedFlags = ImapUtility.combineFlags(flags, canCreateForwardedFlag)
+            val combinedFlags = ImapUtility.combineFlags(flags, canCreateForwardedFlag, getSupportedLabels())
             val command = String.format(
                 "%s 1:* %sFLAGS.SILENT (%s)",
                 Commands.UID_STORE,
@@ -1227,7 +1238,7 @@ internal class RealImapFolder(
         val uids = messages.map { it.uid.toLong() }.toSet()
         val canCreateForwardedFlag = canCreateKeywords ||
             internalImapStore.getPermanentFlagsIndex().contains(Flag.FORWARDED)
-        val combinedFlags = ImapUtility.combineFlags(flags, canCreateForwardedFlag)
+        val combinedFlags = ImapUtility.combineFlags(flags, canCreateForwardedFlag, getSupportedLabels())
         val commandSuffix = String.format("%sFLAGS.SILENT (%s)", if (value) "+" else "-", combinedFlags)
         try {
             connection!!.executeCommandWithIdSet(Commands.UID_STORE, commandSuffix, uids)

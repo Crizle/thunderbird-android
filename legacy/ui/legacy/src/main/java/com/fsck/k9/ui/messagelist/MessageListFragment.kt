@@ -2160,6 +2160,8 @@ class MessageListFragment :
             markAsUnread = menu.findItem(R.id.mark_as_unread)
             flag = menu.findItem(R.id.flag)
             unflag = menu.findItem(R.id.unflag)
+            // TODO(#10775): show this once changing flags of selected messages is supported
+            menu.findItem(R.id.tag).isVisible = false
 
             // we don't support cross account actions atm
             if (!isSingleAccountMode) {

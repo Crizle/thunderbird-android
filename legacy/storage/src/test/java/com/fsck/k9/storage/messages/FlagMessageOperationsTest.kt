@@ -111,4 +111,22 @@ class FlagMessageOperationsTest : RobolectricTest() {
         val message = sqliteDatabase.readMessages().first()
         assertThat(message.flags).isEqualTo("")
     }
+
+    @Test
+    fun `add label to message with empty flags column`() {
+        sqliteDatabase.createMessage(folderId = 1, uid = "uid1", flags = "")
+
+        flagMessageOperations.setMessageFlag(folderId = 1, messageServerId = "uid1", flag = Flag.LABEL_1, set = true)
+
+        assertThat(sqliteDatabase.readMessages().single().flags).isEqualTo("LABEL_1")
+    }
+
+    @Test
+    fun `remove last label from message`() {
+        sqliteDatabase.createMessage(folderId = 1, uid = "uid1", flags = "LABEL_1")
+
+        flagMessageOperations.setMessageFlag(folderId = 1, messageServerId = "uid1", flag = Flag.LABEL_1, set = false)
+
+        assertThat(sqliteDatabase.readMessages().single().flags).isEqualTo("")
+    }
 }

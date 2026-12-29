@@ -88,6 +88,12 @@
 
     <string name="flag_action">Add star</string>
     <string name="unflag_action">Remove star</string>
+    <string name="message_tag_action">Tag</string>
+    <string name="message_tag_important">Important</string>
+    <string name="message_tag_work">Work</string>
+    <string name="message_tag_personal">Personal</string>
+    <string name="message_tag_to_do">To Do</string>
+    <string name="message_tag_later">Later</string>
     <string name="copy_action">Copy</string>
     <string name="unsubscribe_action">Unsubscribe</string>
     <string name="show_headers_action">Show headers</string>

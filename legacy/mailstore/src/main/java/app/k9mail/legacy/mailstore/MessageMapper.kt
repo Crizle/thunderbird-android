@@ -2,6 +2,7 @@ package app.k9mail.legacy.mailstore
 
 import app.k9mail.legacy.message.extractors.PreviewResult
 import com.fsck.k9.mail.Address
+import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.message.MessageId
 
@@ -25,6 +26,12 @@ interface MessageDetailsAccessor {
     val isAnswered: Boolean
     val isForwarded: Boolean
     val hasAttachments: Boolean
+
+    /**
+     * The message tags. For a thread these are the tags of all its messages.
+     */
+    val labels: Set<Flag>
+        get() = emptySet()
     val threadRoot: Long
     val threadCount: Int
 }

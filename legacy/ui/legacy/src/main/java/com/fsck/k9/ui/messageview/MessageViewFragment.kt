@@ -67,6 +67,7 @@ import com.fsck.k9.ui.messagesource.MessageSourceActivity
 import com.fsck.k9.ui.messageview.MessageCryptoPresenter.MessageCryptoMvpView
 import com.fsck.k9.ui.settings.account.AccountSettingsActivity
 import com.fsck.k9.ui.share.ShareIntentBuilder
+import com.fsck.k9.ui.tag.MessageTag
 import java.util.Locale
 import kotlin.time.Instant
 import kotlinx.collections.immutable.persistentListOf
@@ -453,6 +454,8 @@ class MessageViewFragment :
             menu.findItem(R.id.refile_copy).isVisible = false
         }
 
+        prepareTagMenu(menu.findItem(R.id.tag))
+
         menu.findItem(R.id.move_to_drafts).isVisible = isOutbox
         menu.findItem(R.id.unsubscribe).isVisible = canMessageBeUnsubscribed()
         menu.findItem(R.id.show_headers).isVisible = true
@@ -472,6 +475,14 @@ class MessageViewFragment :
                 toggleTheme.setTitle(R.string.message_view_theme_action_dark)
             }
             toggleTheme.isVisible = true
+        }
+    }
+
+    private fun prepareTagMenu(tagMenuItem: MenuItem) {
+        tagMenuItem.isVisible = message != null && !isOutbox
+
+        for (tag in MessageTag.entries) {
+            tagMenuItem.subMenu?.findItem(tag.menuItemId)?.isChecked = message?.isSet(tag.flag) == true
         }
     }
 
@@ -512,7 +523,10 @@ class MessageViewFragment :
             R.id.set_format_plain -> onDisplayPlainText()
             R.id.set_format_html -> onDisplayHTML()
             R.id.view_compose -> MessageActions.actionCompose(requireActivity(), account.id)
-            else -> return false
+            else -> {
+                val tag = MessageTag.fromMenuItemId(item.itemId) ?: return false
+                toggleFlag(tag.flag)
+            }
         }
 
         return true

@@ -137,13 +137,7 @@ internal class RetrieveMessageOperations(
                 val forwarded = cursor.getInt(4) == 1
                 val flagsColumnValue = cursor.getString(5)
 
-                val otherFlags = if (flagsColumnValue.isNullOrBlank()) {
-                    emptySet()
-                } else {
-                    flagsColumnValue.split(',').map { Flag.valueOf(it) }
-                }
-
-                otherFlags
+                Flag.parseNames(flagsColumnValue)
                     .toMutableSet()
                     .apply {
                         if (deleted) add(Flag.DELETED)

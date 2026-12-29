@@ -46,6 +46,40 @@
         />
 
     <item
+        android:id="@+id/tag"
+        android:title="@string/message_tag_action"
+        app:showAsAction="never"
+        >
+        <menu>
+            <item
+                android:id="@+id/tag_important"
+                android:checkable="true"
+                android:title="@string/message_tag_important"
+                />
+            <item
+                android:id="@+id/tag_work"
+                android:checkable="true"
+                android:title="@string/message_tag_work"
+                />
+            <item
+                android:id="@+id/tag_personal"
+                android:checkable="true"
+                android:title="@string/message_tag_personal"
+                />
+            <item
+                android:id="@+id/tag_to_do"
+                android:checkable="true"
+                android:title="@string/message_tag_to_do"
+                />
+            <item
+                android:id="@+id/tag_later"
+                android:checkable="true"
+                android:title="@string/message_tag_later"
+                />
+        </menu>
+    </item>
+
+    <item
         android:id="@+id/move_to_drafts"
         android:title="@string/move_to_drafts_action"
         app:showAsAction="never"
