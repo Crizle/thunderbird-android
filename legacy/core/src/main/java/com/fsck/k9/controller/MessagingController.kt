@@ -133,8 +133,6 @@ class MessagingController internal constructor(
     private val notificationOperations: NotificationOperations
     private val archiveOperations: ArchiveOperations
     private val messageFilterOperations = MessageFilterOperations(
-        messagingController = this,
-        messageStoreManager = messageStoreManager,
         accountManager = accountManager,
         filterRepository = messageFilterRepository,
         logger = logger,
@@ -2925,13 +2923,23 @@ class MessagingController internal constructor(
             }
         }
 
+        private fun applyFilters(message: LocalMessage): Boolean {
+            val incomingMessage = LocalIncomingMessage(
+                messagingController = this@MessagingController,
+                messageStoreManager = messageStoreManager,
+                accountId = accountId,
+                message = message,
+            )
+            return messageFilterOperations.applyFilters(accountId, incomingMessage)
+        }
+
         override fun syncNewMessage(
             folderServerId: String, messageServerId: String,
             isOldMessage: Boolean,
         ) {
             val message = loadMessage(folderServerId, messageServerId)
 
-            if (applyMessageFilters && !isOldMessage && messageFilterOperations.applyFilters(accountId, message)) {
+            if (applyMessageFilters && !isOldMessage && applyFilters(message)) {
                 // The message is about to leave the inbox
                 return
             }
