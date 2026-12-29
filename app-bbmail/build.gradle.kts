@@ -13,8 +13,8 @@ android {
         applicationId = "io.github.crizle.bbmail"
         testApplicationId = "io.github.crizle.bbmail.tests"
 
-        versionCode = 7
-        versionName = "0.7.0"
+        versionCode = 8
+        versionName = "0.8.0"
 
         buildConfigField("String", "CLIENT_INFO_APP_NAME", "\"BB Mail\"")
     }
