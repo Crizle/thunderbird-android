@@ -3,9 +3,11 @@ package app.k9mail.autodiscovery.service
 import app.k9mail.autodiscovery.api.AutoDiscovery
 import app.k9mail.autodiscovery.api.AutoDiscoveryRegistry
 import app.k9mail.autodiscovery.autoconfig.AutoconfigUrlConfig
+import app.k9mail.autodiscovery.autoconfig.createCommonHostnameDiscovery
 import app.k9mail.autodiscovery.autoconfig.createIspDbAutoconfigDiscovery
 import app.k9mail.autodiscovery.autoconfig.createMxLookupAutoconfigDiscovery
 import app.k9mail.autodiscovery.autoconfig.createProviderAutoconfigDiscovery
+import app.k9mail.autodiscovery.autoconfig.createSrvDiscovery
 import net.thunderbird.components.core.logging.Logger
 import okhttp3.OkHttpClient
 
@@ -36,9 +38,17 @@ class RealAutoDiscoveryRegistry(
                     okHttpClient = okHttpClient,
                     logger = logger,
                 ),
+                createSrvDiscovery(
+                    okHttpClient = okHttpClient,
+                    logger = logger,
+                ),
                 createMxLookupAutoconfigDiscovery(
                     okHttpClient = okHttpClient,
                     config = autoconfigUrlConfig,
+                    logger = logger,
+                ),
+                createCommonHostnameDiscovery(
+                    okHttpClient = okHttpClient,
                     logger = logger,
                 ),
             )
