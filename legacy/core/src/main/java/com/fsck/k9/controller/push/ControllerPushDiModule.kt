@@ -23,7 +23,6 @@ internal val controllerPushDiModule = module {
             pushServiceManager = get(),
             bootCompleteManager = get(),
             autoSyncManager = get(),
-            alarmPermissionManager = get(),
             pushNotificationManager = get(),
             connectivityManager = get(),
             accountPushControllerFactory = get(),
@@ -31,6 +30,4 @@ internal val controllerPushDiModule = module {
             logger = get(),
         )
     }
-
-    single<AlarmPermissionManager> { AlarmPermissionManager(context = get(), alarmManager = get(), logger = get()) }
 }
