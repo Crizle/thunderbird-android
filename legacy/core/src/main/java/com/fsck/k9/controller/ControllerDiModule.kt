@@ -7,6 +7,16 @@ import app.k9mail.legacy.mailstore.domain.SetPushForFolderUseCase
 import app.k9mail.legacy.message.controller.MessageCountsProvider
 import app.k9mail.legacy.message.controller.MessagingControllerRegistry
 import com.fsck.k9.backend.BackendManager
+import com.fsck.k9.controller.deferred.DefaultOutbox
+import com.fsck.k9.controller.deferred.DelayedSendManager
+import com.fsck.k9.controller.deferred.Outbox
+import com.fsck.k9.controller.deferred.SharedPreferencesUndoSendSettings
+import com.fsck.k9.controller.deferred.UndoSendSettings
+import com.fsck.k9.controller.snooze.DefaultSnoozedMessageOperations
+import com.fsck.k9.controller.snooze.SharedPreferencesSnoozeRepository
+import com.fsck.k9.controller.snooze.SnoozeManager
+import com.fsck.k9.controller.snooze.SnoozeRepository
+import com.fsck.k9.controller.snooze.SnoozedMessageOperations
 import com.fsck.k9.mailstore.LocalStoreProvider
 import com.fsck.k9.mailstore.SaveMessageDataCreator
 import com.fsck.k9.notification.NotificationController
@@ -20,6 +30,7 @@ import net.thunderbird.feature.mail.message.filter.MessageFilterRepository
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import net.thunderbird.feature.notification.api.NotificationManager
+import net.thunderbird.feature.mail.message.filter.MessageFilterRunner
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.binds
@@ -61,6 +72,52 @@ internal val controllerDiModule = module {
             folderSynchronizer = get(),
         )
     }
+
+    single<Outbox> {
+        DefaultOutbox(
+            messagingController = get(),
+            messageStoreManager = get(),
+            saveMessageDataCreator = get(),
+            accountManager = get(),
+            coroutineScope = get(named("AppCoroutineScope")),
+            logger = get(),
+        )
+    }
+
+    single<UndoSendSettings> { SharedPreferencesUndoSendSettings(context = get()) }
+
+    single {
+        DelayedSendManager(
+            outbox = get(),
+            deferredWorkScheduler = get(),
+            undoSendSettings = get(),
+            accountManager = get(),
+            generalSettingsManager = get(),
+            clock = get(),
+            coroutineScope = get(named("AppCoroutineScope")),
+        )
+    }
+
+    single<SnoozeRepository> { SharedPreferencesSnoozeRepository(context = get()) }
+
+    single<SnoozedMessageOperations> {
+        DefaultSnoozedMessageOperations(
+            messagingController = get(),
+            notificationController = get(),
+            logger = get(),
+        )
+    }
+
+    single {
+        SnoozeManager(
+            repository = get(),
+            snoozedMessageOperations = get(),
+            deferredWorkScheduler = get(),
+            clock = get(),
+        )
+    }
+
+    single<MessageFilterRunner> { DefaultMessageFilterRunner(messagingController = get(), logger = get()) }
 
     single<AccountCapabilities> {
         RealAccountCapabilities(

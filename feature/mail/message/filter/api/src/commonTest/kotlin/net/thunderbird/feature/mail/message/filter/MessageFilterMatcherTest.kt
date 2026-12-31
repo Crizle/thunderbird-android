@@ -35,6 +35,13 @@ class MessageFilterMatcherTest {
     }
 
     @Test
+    fun `pattern should match a part of the text, and nothing if it's invalid`() {
+        assertThat(matches(FilterField.SUBJECT, FilterOperator.MATCHES_REGEX, "^\\[(team|club)\\]")).isEqualTo(true)
+        assertThat(matches(FilterField.SUBJECT, FilterOperator.MATCHES_REGEX, "\\d+")).isEqualTo(false)
+        assertThat(matches(FilterField.SUBJECT, FilterOperator.MATCHES_REGEX, "(")).isEqualTo(false)
+    }
+
+    @Test
     fun `to or cc should look at both`() {
         assertThat(matches(FilterField.TO_OR_CC, FilterOperator.CONTAINS, "dana")).isEqualTo(true)
         assertThat(matches(FilterField.TO_OR_CC, FilterOperator.CONTAINS, "tom")).isEqualTo(true)

@@ -1,11 +1,13 @@
 package com.fsck.k9.job
 
+import android.app.AlarmManager
 import android.content.Context
 import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import net.thunderbird.components.core.logging.Logger
 import org.koin.core.qualifier.named
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 internal val jobDiModule = module {
@@ -37,6 +39,22 @@ internal val jobDiModule = module {
             context = get(),
             generalSettingsManager = get(),
             logger = get(),
+            parameters = parameters,
+        )
+    }
+    single {
+        AndroidDeferredWorkScheduler(
+            context = get(),
+            workManager = get(),
+            alarmManager = get<Context>().getSystemService(Context.ALARM_SERVICE) as AlarmManager,
+            clock = get(),
+        )
+    } bind DeferredWorkScheduler::class
+    factory { (parameters: WorkerParameters) ->
+        DeferredMailWorker(
+            delayedSendManager = get(),
+            snoozeManager = get(),
+            context = get(),
             parameters = parameters,
         )
     }
