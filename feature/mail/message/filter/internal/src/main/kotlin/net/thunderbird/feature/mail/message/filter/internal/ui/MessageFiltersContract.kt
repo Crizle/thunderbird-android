@@ -14,14 +14,19 @@ internal interface MessageFiltersContract {
         val folders: ImmutableList<FilterFolder> = persistentListOf(),
         val editedFilter: MessageFilter? = null,
         val isConfirmingDelete: Boolean = false,
+        val isConfirmingRun: Boolean = false,
+        val isRunning: Boolean = false,
     ) {
+        val canRun: Boolean
+            get() = !isRunning && filters.any { it.isEnabled }
+
         val isNewFilter: Boolean
             get() = editedFilter != null && filters.none { it.id == editedFilter.id }
 
         val canSave: Boolean
             get() = editedFilter != null &&
                 editedFilter.conditions.isNotEmpty() &&
-                editedFilter.conditions.none { it.value.isBlank() } &&
+                editedFilter.conditions.all { it.isComplete } &&
                 !editedFilter.actions.isEmpty
     }
 
@@ -37,9 +42,14 @@ internal interface MessageFiltersContract {
         data object DeleteClicked : Event
         data object DeleteConfirmed : Event
         data object DeleteDismissed : Event
+        data class MoveUpClicked(val filter: MessageFilter) : Event
+        data object RunClicked : Event
+        data object RunConfirmed : Event
+        data object RunDismissed : Event
     }
 
     sealed interface Effect {
         data object Close : Effect
+        data class ShowRunResult(val matchCount: Int) : Effect
     }
 }

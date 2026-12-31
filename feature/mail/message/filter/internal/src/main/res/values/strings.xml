@@ -18,6 +18,7 @@
     <string name="message_filter_add_condition">Add condition</string>
     <string name="message_filter_remove_condition">Remove condition</string>
     <string name="message_filter_condition_value">Text to look for</string>
+    <string name="message_filter_invalid_pattern">This isn’t a valid regular expression</string>
     <string name="message_filter_field_from">From</string>
     <string name="message_filter_field_subject">Subject</string>
     <string name="message_filter_field_to">To</string>
@@ -38,4 +39,14 @@
     <string name="message_filter_destination_inbox">Keep in inbox</string>
     <string name="message_filter_destination_trash">Delete message</string>
     <string name="message_filter_destination_missing">Folder not found</string>
+    <string name="message_filter_operator_matches_regex">matches pattern</string>
+    <string name="message_filter_move_up">Move up</string>
+    <string name="message_filter_run">Run on inbox now</string>
+    <string name="message_filter_run_title">Run filters on the inbox?</string>
+    <string name="message_filter_run_text">All enabled filters are applied to every message in the inbox, including read ones. This can move or delete messages.</string>
+    <string name="message_filter_run_confirm">Run</string>
+    <plurals name="message_filter_run_result">
+        <item quantity="one">%d message matched a filter</item>
+        <item quantity="other">%d messages matched a filter</item>
+    </plurals>
 </resources>

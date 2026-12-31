@@ -138,6 +138,11 @@ private fun ConditionInput(
                 text = condition.value,
                 onTextChange = { onConditionChange(condition.copy(value = it)) },
                 label = stringResource(R.string.message_filter_condition_value),
+                errorMessage = if (condition.value.isNotBlank() && !condition.isComplete) {
+                    stringResource(R.string.message_filter_invalid_pattern)
+                } else {
+                    null
+                },
                 modifier = Modifier.weight(1f),
             )
             if (canRemove) {
@@ -264,4 +269,5 @@ private val FilterOperator.nameResId: Int
         FilterOperator.IS_NOT -> R.string.message_filter_operator_is_not
         FilterOperator.BEGINS_WITH -> R.string.message_filter_operator_begins_with
         FilterOperator.ENDS_WITH -> R.string.message_filter_operator_ends_with
+        FilterOperator.MATCHES_REGEX -> R.string.message_filter_operator_matches_regex
     }
