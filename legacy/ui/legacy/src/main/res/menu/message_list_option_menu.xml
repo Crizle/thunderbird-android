@@ -21,6 +21,13 @@
         />
 
     <item
+        android:id="@+id/quick_filter"
+        android:icon="@drawable/ic_filter_list"
+        android:title="@string/quick_filter_action"
+        app:showAsAction="ifRoom"
+        />
+
+    <item
         android:id="@+id/set_sort"
         android:icon="@drawable/ic_sort"
         android:title="@string/sort_by"

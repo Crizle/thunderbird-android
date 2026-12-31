@@ -27,8 +27,10 @@ import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.message.filter.FilterActions
 import net.thunderbird.feature.mail.message.filter.FilterCondition
+import net.thunderbird.feature.mail.message.filter.FilterOperator
 import net.thunderbird.feature.mail.message.filter.MessageFilter
 import net.thunderbird.feature.mail.message.filter.MessageFilterRepository
+import net.thunderbird.feature.mail.message.filter.MessageFilterRunner
 import net.thunderbird.feature.mail.message.filter.internal.ui.MessageFiltersContract.Effect
 import net.thunderbird.feature.mail.message.filter.internal.ui.MessageFiltersContract.Event
 import net.thunderbird.feature.mail.message.filter.internal.ui.MessageFiltersContract.FilterFolder
@@ -44,6 +46,9 @@ class MessageFiltersViewModelTest {
     private val mainDispatcher = MainDispatcherHelper(UnconfinedTestDispatcher())
     private val accountId = AccountIdFactory.create()
     private val repository = FakeMessageFilterRepository()
+    private val filterRunner = object : MessageFilterRunner {
+        override suspend fun runOnInbox(accountId: AccountId) = 3
+    }
 
     @BeforeTest
     fun setUp() = mainDispatcher.setUp()
@@ -105,6 +110,47 @@ class MessageFiltersViewModelTest {
     }
 
     @Test
+    fun `filter can be moved up`() {
+        repository.filters = listOf(createFilter("1"), createFilter("2"), createFilter("3"))
+        val testSubject = createViewModel()
+
+        testSubject.event(Event.MoveUpClicked(createFilter("3")))
+        testSubject.event(Event.MoveUpClicked(createFilter("1")))
+
+        assertThat(repository.filters).containsExactly(createFilter("1"), createFilter("3"), createFilter("2"))
+    }
+
+    @Test
+    fun `filters should run on the inbox only after confirmation`() = runTest {
+        repository.filters = listOf(createFilter("1"))
+        val testSubject = createViewModel()
+
+        testSubject.effect.test {
+            testSubject.event(Event.RunClicked)
+            assertThat(testSubject.state.value.isConfirmingRun).isTrue()
+            expectNoEvents()
+            testSubject.event(Event.RunConfirmed)
+
+            assertThat(awaitItem()).isEqualTo(Effect.ShowRunResult(matchCount = 3))
+        }
+        assertThat(testSubject.state.value.isRunning).isFalse()
+    }
+
+    @Test
+    fun `filter with an invalid pattern can't be saved`() {
+        val testSubject = createViewModel()
+        testSubject.event(Event.AddClicked)
+        val filter = createFilter("1")
+
+        for ((pattern, isValid) in listOf("[" to false, "[0-9]+" to true)) {
+            val condition = FilterCondition(operator = FilterOperator.MATCHES_REGEX, value = pattern)
+            testSubject.event(Event.EditedFilterChanged(filter.copy(conditions = listOf(condition))))
+
+            assertThat(testSubject.state.value.canSave).isEqualTo(isValid)
+        }
+    }
+
+    @Test
     fun `back should leave the editor first and then the screen`() = runTest {
         val testSubject = createViewModel()
         testSubject.event(Event.AddClicked)
@@ -134,6 +180,7 @@ class MessageFiltersViewModelTest {
     private fun createViewModel(vararg folders: Folder) = MessageFiltersViewModel(
         accountId = accountId,
         repository = repository,
+        filterRunner = filterRunner,
         folderRepository = FakeDisplayFolderRepository(folders.toList()),
         folderNameFormatter = FolderNameFormatter(RuntimeEnvironment.getApplication().resources),
     )

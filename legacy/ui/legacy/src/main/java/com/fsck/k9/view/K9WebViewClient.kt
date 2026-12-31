@@ -15,7 +15,11 @@ import com.fsck.k9.helper.ClipboardManager
 import com.fsck.k9.mailstore.AttachmentResolver
 import com.fsck.k9.ui.R
 import com.fsck.k9.view.MessageWebView.OnPageFinishedListener
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import net.thunderbird.components.core.logging.Logger
+import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons
+import net.thunderbird.library.mail.safety.LinkChecker
+import net.thunderbird.library.mail.safety.LinkWarning
 
 private const val TAG = "K9WebViewClient"
 
@@ -27,6 +31,8 @@ class K9WebViewClient(
     private val clipboardManager: ClipboardManager,
     private val attachmentResolver: AttachmentResolver?,
     private val onPageFinishedListener: OnPageFinishedListener?,
+    private val messageHtml: String?,
+    private val linkChecker: LinkChecker,
     private val logger: Logger,
 ) : WebViewClient() {
 
@@ -49,7 +55,7 @@ class K9WebViewClient(
                 true
             }
             else -> {
-                openUrl(webView.context, uri)
+                checkAndOpenUrl(webView.context, uri)
                 true
             }
         }
@@ -58,6 +64,39 @@ class K9WebViewClient(
     private fun copyUrlToClipboard(context: Context, uri: Uri) {
         val label = context.getString(R.string.webview_contextmenu_link_clipboard_label)
         clipboardManager.setText(label, uri.toString())
+    }
+
+    private fun checkAndOpenUrl(context: Context, uri: Uri) {
+        val result = linkChecker.check(url = uri.toString(), messageHtml = messageHtml)
+        val cleanedUri = Uri.parse(result.url)
+
+        when (val warning = result.warning) {
+            null -> openUrl(context, cleanedUri)
+            else -> showLinkWarning(context, cleanedUri, warning)
+        }
+    }
+
+    private fun showLinkWarning(context: Context, uri: Uri, warning: LinkWarning) {
+        MaterialAlertDialogBuilder(context)
+            .setIcon(Icons.Outlined.Warning)
+            .setTitle(R.string.link_warning_title)
+            .setMessage(warning.toText(context))
+            .setPositiveButton(R.string.link_warning_open_action) { _, _ -> openUrl(context, uri) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .setNeutralButton(R.string.webview_contextmenu_link_copy_action) { _, _ ->
+                copyUrlToClipboard(context, uri)
+            }
+            .show()
+    }
+
+    private fun LinkWarning.toText(context: Context): String = when (this) {
+        is LinkWarning.DifferentHost -> {
+            context.getString(R.string.link_warning_different_host, shownHost, actualHost)
+        }
+
+        is LinkWarning.HiddenHost -> context.getString(R.string.link_warning_hidden_host, actualHost)
+        is LinkWarning.LookAlikeHost -> context.getString(R.string.link_warning_look_alike_host, actualHost)
+        is LinkWarning.IpAddress -> context.getString(R.string.link_warning_ip_address, actualHost)
     }
 
     private fun openUrl(context: Context, uri: Uri) {
@@ -72,7 +111,7 @@ class K9WebViewClient(
         try {
             context.startActivity(intent)
         } catch (e: ActivityNotFoundException) {
-            logger.debug(tag = TAG, throwable = e) { "Couldn't open URL: $uri" }
+            logger.debug(tag = TAG, throwable = e) { "Couldn't find an app for a link with scheme: ${uri.scheme}" }
             Toast.makeText(context, R.string.error_activity_not_found, Toast.LENGTH_LONG).show()
         }
     }
@@ -126,7 +165,7 @@ class K9WebViewClient(
         super.onReceivedError(view, request, error)
         if (request.isForMainFrame) {
             logger.debug(tag = TAG) {
-                "Message WebView load error: ${error.errorCode} ${error.description} for ${request.url}"
+                "Message WebView load error: ${error.errorCode} ${error.description} "
             }
         }
     }

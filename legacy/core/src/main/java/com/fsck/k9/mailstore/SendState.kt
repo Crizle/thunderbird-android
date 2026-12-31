@@ -4,6 +4,11 @@ enum class SendState(val databaseName: String) {
     READY("ready"),
     RETRIES_EXCEEDED("retries_exceeded"),
     ERROR("error"),
+
+    /**
+     * The message must not be sent before [OutboxState.scheduledSendTime].
+     */
+    SCHEDULED("scheduled"),
     ;
 
     companion object {

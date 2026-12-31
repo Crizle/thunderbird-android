@@ -35,13 +35,34 @@ internal class MessageFilterOperations(
         if (message.isRead || accountManager.findById(accountId)?.inboxFolderId != message.folderId) return false
 
         return try {
-            matcher.findActions(filterRepository.getFilters(accountId), message.toFilterableMessage())
+            findActions(accountId, message)
                 .fold(false) { isLeaving, actions -> applyActions(message, actions) || isLeaving }
         } catch (e: Exception) {
             // A problem with a filter must not stop new messages from arriving
             logger.error(TAG, e) { "Couldn't apply message filters" }
             false
         }
+    }
+
+    /**
+     * Applies all matching filters to a message that arrived earlier, whether it's read or not.
+     *
+     * @return `true` if at least one filter matched.
+     */
+    @Suppress("TooGenericExceptionCaught")
+    fun applyFiltersToExistingMessage(accountId: AccountId, message: IncomingMessage): Boolean {
+        return try {
+            val actions = findActions(accountId, message)
+            actions.forEach { applyActions(message, it) }
+            actions.isNotEmpty()
+        } catch (e: Exception) {
+            logger.error(TAG, e) { "Couldn't apply message filters to existing message" }
+            false
+        }
+    }
+
+    private fun findActions(accountId: AccountId, message: IncomingMessage): List<FilterActions> {
+        return matcher.findActions(filterRepository.getFilters(accountId), message.toFilterableMessage())
     }
 
     private fun applyActions(message: IncomingMessage, actions: FilterActions): Boolean {

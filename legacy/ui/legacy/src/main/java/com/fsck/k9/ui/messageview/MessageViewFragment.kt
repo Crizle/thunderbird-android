@@ -57,6 +57,10 @@ import com.fsck.k9.mailstore.AttachmentViewInfo
 import com.fsck.k9.mailstore.LocalMessage
 import com.fsck.k9.mailstore.MessageViewInfo
 import com.fsck.k9.provider.RawMessageProvider
+import com.fsck.k9.controller.snooze.SnoozeManager
+import com.fsck.k9.controller.snooze.SnoozeRepository
+import com.fsck.k9.ui.defer.DeferDialogFragment
+import com.fsck.k9.ui.defer.DeferTimeFormatter
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.extensions.withArguments
 import com.fsck.k9.ui.choosefolder.ChooseFolderActivity
@@ -108,6 +112,7 @@ import org.koin.compose.koinInject
 import org.openintents.openpgp.util.OpenPgpIntentStarter
 
 private const val TAG = "MessageViewFragment"
+private const val SNOOZE_REQUEST_KEY = "messageViewSnooze"
 
 @Suppress("LargeClass", "TooManyFunctions")
 class MessageViewFragment :
@@ -129,6 +134,9 @@ class MessageViewFragment :
     private val featureFlagProvider: FeatureFlagProvider by inject()
     private val appNameProvider: AppNameProvider by inject()
     private val messageReaderViewModel: MessageReaderViewContract.ViewModel<Part> by viewModel()
+    private val snoozeManager: SnoozeManager by inject()
+    private val snoozeRepository: SnoozeRepository by inject()
+    private val deferTimeFormatter: DeferTimeFormatter by inject()
     private val logger: Logger by inject()
     private val replyAllStrategy: ReplyActionStrategy<LegacyAccount, Message> by inject()
 
@@ -215,6 +223,10 @@ class MessageViewFragment :
         if (savedInstanceState != null) {
             wasMessageMarkedAsOpened = savedInstanceState.getBoolean(STATE_WAS_MESSAGE_MARKED_AS_OPENED)
             isActive = savedInstanceState.getBoolean(STATE_IS_ACTIVE)
+        }
+
+        childFragmentManager.setFragmentResultListener(SNOOZE_REQUEST_KEY, this) { _, result ->
+            snooze(until = DeferDialogFragment.getTime(result))
         }
 
         messageCryptoPresenter = MessageCryptoPresenter(messageCryptoMvpView, logger)
@@ -456,6 +468,10 @@ class MessageViewFragment :
 
         prepareTagMenu(menu.findItem(R.id.tag))
 
+        val isSnoozed = snoozeRepository.snoozedMessages.value[messageReference]?.isReturned == false
+        menu.findItem(R.id.snooze).isVisible = !isOutbox
+        menu.findItem(R.id.unsnooze).isVisible = isSnoozed
+
         menu.findItem(R.id.move_to_drafts).isVisible = isOutbox
         menu.findItem(R.id.unsubscribe).isVisible = canMessageBeUnsubscribed()
         menu.findItem(R.id.show_headers).isVisible = true
@@ -504,6 +520,8 @@ class MessageViewFragment :
             R.id.spam, R.id.refile_spam -> onSpam()
             R.id.move, R.id.refile_move -> onMove()
             R.id.copy, R.id.refile_copy -> onCopy()
+            R.id.snooze -> DeferDialogFragment.show(childFragmentManager, SNOOZE_REQUEST_KEY, R.string.snooze_title)
+            R.id.unsnooze -> onUnsnooze()
             R.id.move_to_drafts -> onMoveToDrafts()
             R.id.unsubscribe -> onUnsubscribe()
             R.id.show_headers -> onShowHeaders()
@@ -803,6 +821,19 @@ class MessageViewFragment :
                 messageReference = messageReference,
             ),
         )
+    }
+
+    private fun snooze(until: Long) {
+        fragmentListener.performNavigationAfterMessageRemoval()
+        snoozeManager.snooze(listOf(messageReference), until)
+
+        val text = getString(R.string.snooze_confirmation, deferTimeFormatter.format(until))
+        Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show()
+    }
+
+    private fun onUnsnooze() {
+        snoozeManager.cancelSnooze(listOf(messageReference))
+        requireActivity().invalidateMenu()
     }
 
     private fun onMoveToDrafts() {

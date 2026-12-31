@@ -3,6 +3,7 @@ package com.fsck.k9.ui.settings.general
 import androidx.preference.PreferenceDataStore
 import app.k9mail.feature.telemetry.api.TelemetryManager
 import com.fsck.k9.K9
+import com.fsck.k9.controller.deferred.UndoSendSettings
 import com.fsck.k9.job.K9JobManager
 import com.fsck.k9.ui.base.AppLanguageManager
 import net.thunderbird.core.common.action.SwipeAction
@@ -26,6 +27,7 @@ class GeneralSettingsDataStore(
     private val appLanguageManager: AppLanguageManager,
     private val generalSettingsManager: GeneralSettingsManager,
     private val telemetryManager: TelemetryManager,
+    private val undoSendSettings: UndoSendSettings,
 ) : PreferenceDataStore() {
 
     private var skipSaveSettings = false
@@ -153,6 +155,7 @@ class GeneralSettingsDataStore(
         val messageListSettings = visualSettings.messageListSettings
         return when (key) {
             "language" -> appLanguageManager.getAppLanguage()
+            "undo_send_delay" -> undoSendSettings.delaySeconds.toString()
             "theme" -> appThemeToString(coreSettings.appTheme)
             "animations" -> animationPreferenceToString(visualSettings.animationPreference)
             "message_compose_theme" -> subThemeToString(coreSettings.messageComposeTheme)
@@ -192,6 +195,11 @@ class GeneralSettingsDataStore(
             "language" -> {
                 skipSaveSettings = true
                 appLanguageManager.setAppLanguage(value)
+            }
+
+            "undo_send_delay" -> {
+                skipSaveSettings = true
+                undoSendSettings.delaySeconds = value.toInt()
             }
 
             "theme" -> setTheme(value)

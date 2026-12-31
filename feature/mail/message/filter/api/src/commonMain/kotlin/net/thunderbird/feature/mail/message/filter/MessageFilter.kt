@@ -30,7 +30,19 @@ data class FilterCondition(
     val field: FilterField = FilterField.FROM,
     val operator: FilterOperator = FilterOperator.CONTAINS,
     val value: String = "",
-)
+) {
+    /**
+     * `false` if the condition can't match anything because the user hasn't finished writing it.
+     */
+    val isComplete: Boolean
+        get() = value.isNotBlank() && (operator != FilterOperator.MATCHES_REGEX || value.toFilterRegex() != null)
+}
+
+internal fun String.toFilterRegex(): Regex? = try {
+    Regex(trim(), RegexOption.IGNORE_CASE)
+} catch (_: IllegalArgumentException) {
+    null
+}
 
 @Serializable
 enum class FilterField {
@@ -49,6 +61,9 @@ enum class FilterOperator {
     IS_NOT,
     BEGINS_WITH,
     ENDS_WITH,
+
+    /** The value is a regular expression that has to match a part of the text. */
+    MATCHES_REGEX,
 }
 
 /**

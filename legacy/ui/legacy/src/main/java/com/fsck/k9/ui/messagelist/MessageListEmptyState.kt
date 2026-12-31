@@ -11,14 +11,21 @@ internal enum class MessageListEmptyState(
     @get:StringRes val hintResId: Int? = null,
 ) {
     NO_MESSAGES(R.string.message_list_empty),
-    NO_RESULTS(R.string.message_list_empty_search),
+    NO_RESULTS(R.string.message_list_empty_search, R.string.message_list_empty_search_hint),
+    NO_MATCHES(R.string.message_list_empty_filtered),
     NOT_SYNCED(R.string.message_list_not_synced),
     NOT_SYNCED_PULL_TO_SYNC(R.string.message_list_not_synced, R.string.message_list_not_synced_hint),
     ;
 
     companion object {
-        fun of(isSearch: Boolean, hasUnsyncedFolders: Boolean, isPullToSyncAllowed: Boolean): MessageListEmptyState {
+        fun of(
+            isSearch: Boolean,
+            hasUnsyncedFolders: Boolean,
+            isPullToSyncAllowed: Boolean,
+            isFiltered: Boolean = false,
+        ): MessageListEmptyState {
             return when {
+                isFiltered -> NO_MATCHES
                 isSearch -> NO_RESULTS
                 hasUnsyncedFolders && isPullToSyncAllowed -> NOT_SYNCED_PULL_TO_SYNC
                 hasUnsyncedFolders -> NOT_SYNCED

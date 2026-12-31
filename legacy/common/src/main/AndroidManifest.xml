@@ -205,6 +205,11 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name="com.fsck.k9.job.DeferredWorkReceiver"
+            android:exported="false"
+            />
+
         <service android:name="com.fsck.k9.notification.NotificationActionService" />
 
         <service

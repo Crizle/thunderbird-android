@@ -4,6 +4,7 @@ import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.hasMessage
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isTrue
 import com.fsck.k9.K9RobolectricTest
@@ -45,6 +46,40 @@ class OutboxStateRepositoryTest : K9RobolectricTest() {
 
         // Assert
         assertThat(result).isEqualTo(OutboxState(SendState.READY, 0, null, 0))
+    }
+
+    @Test
+    fun `scheduled message is ready once its time has come`() {
+        // Arrange
+        val sendAt = now.toEpochMilliseconds() + 1
+
+        // Act
+        testSubject.initializeOutboxState(messageId, sendAt)
+
+        // Assert
+        val result = testSubject.getOutboxState(messageId)
+        assertThat(result.isReadyToSend(sendAt - 1)).isFalse()
+        assertThat(result.isReadyToSend(sendAt)).isTrue()
+        assertThat(testSubject.hasOnlyMessagesForLater()).isTrue()
+    }
+
+    @Test
+    fun `hasOnlyMessagesForLater returns false if one message can be sent`() {
+        // Arrange
+        database.execute(false) { db -> db.execSQL("INSERT INTO messages (id) VALUES (43)") }
+        testSubject.initializeOutboxState(messageId, sendAt = now.toEpochMilliseconds() + 1)
+        testSubject.initializeOutboxState(LegacyMessageIdFactory.of(ACCOUNT_ID.value, 43))
+
+        // Act
+        val result = testSubject.hasOnlyMessagesForLater()
+
+        // Assert
+        assertThat(result).isFalse()
+    }
+
+    @Test
+    fun `hasOnlyMessagesForLater returns false if there are no messages`() {
+        assertThat(testSubject.hasOnlyMessagesForLater()).isFalse()
     }
 
     @Test

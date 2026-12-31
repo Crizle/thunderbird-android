@@ -109,8 +109,14 @@ class SqlWhereClause private constructor(
             query: StringBuilder,
             selectionArgs: MutableList<String>,
         ) {
-            query.append(condition.field.fieldName)
-            appendExpressionRight(condition, query, selectionArgs)
+            val fieldName = condition.field.fieldName
+            if (condition.attribute == SearchAttribute.NOT_CONTAINS) {
+                query.append("($fieldName IS NULL OR $fieldName NOT LIKE ?)")
+                selectionArgs.add("%${condition.value}%")
+            } else {
+                query.append(fieldName)
+                appendExpressionRight(condition, query, selectionArgs)
+            }
         }
 
         private fun appendExpressionRight(
@@ -151,6 +157,18 @@ class SqlWhereClause private constructor(
                         query.append("LIKE ?")
                         value
                     }
+                }
+
+                SearchAttribute.NOT_CONTAINS -> error("Handled in appendCondition()")
+
+                SearchAttribute.GREATER_OR_EQUAL -> {
+                    query.append(">= CAST(? AS INTEGER)")
+                    value
+                }
+
+                SearchAttribute.LESS -> {
+                    query.append("< CAST(? AS INTEGER)")
+                    value
                 }
             }
 

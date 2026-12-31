@@ -44,15 +44,42 @@ class OutboxStateRepository(
         }
     }
 
-    fun initializeOutboxState(messageId: MessageId) {
+    /**
+     * @param sendAt The time at which to send the message, or `null` to send it as soon as possible.
+     */
+    @JvmOverloads
+    fun initializeOutboxState(messageId: MessageId, sendAt: Long? = null) {
         val legacyMessageId = messageId.toLegacyId()
         database.execute(false) { db ->
             val contentValues = ContentValues().apply {
                 put(COLUMN_MESSAGE_ID, legacyMessageId)
-                put(COLUMN_SEND_STATE, SendState.READY.databaseName)
+                if (sendAt == null) {
+                    put(COLUMN_SEND_STATE, SendState.READY.databaseName)
+                } else {
+                    put(COLUMN_SEND_STATE, SendState.SCHEDULED.databaseName)
+                    put(COLUMN_ERROR_TIMESTAMP, sendAt)
+                }
             }
 
             db.insert(TABLE_NAME, null, contentValues)
+        }
+    }
+
+    /**
+     * Returns `true` if there are messages in the Outbox, but it isn't time to send any of them yet.
+     */
+    fun hasOnlyMessagesForLater(): Boolean {
+        val now = clock.now().toEpochMilliseconds()
+
+        return database.execute(false) { db ->
+            db.rawQuery(
+                "SELECT COUNT(*), SUM($COLUMN_SEND_STATE = ? AND $COLUMN_ERROR_TIMESTAMP > ?) FROM $TABLE_NAME",
+                arrayOf(SendState.SCHEDULED.databaseName, now.toString()),
+            ).use { cursor ->
+                cursor.moveToFirst()
+                val numberOfMessages = cursor.getInt(0)
+                numberOfMessages > 0 && cursor.getInt(1) == numberOfMessages
+            }
         }
     }
 

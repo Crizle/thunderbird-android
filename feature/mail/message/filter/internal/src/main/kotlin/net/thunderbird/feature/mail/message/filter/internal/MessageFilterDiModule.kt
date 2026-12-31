@@ -21,6 +21,7 @@ val messageFilterDiModule = module {
         MessageFiltersViewModel(
             accountId = accountId,
             repository = get(),
+            filterRunner = get(),
             folderRepository = get(),
             folderNameFormatter = get(),
         )

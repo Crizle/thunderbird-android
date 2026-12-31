@@ -2,6 +2,7 @@ package com.fsck.k9.ui.messagelist
 
 import app.k9mail.legacy.mailstore.MessageListRepository
 import com.fsck.k9.contacts.ContactLetterBitmapCreator
+import com.fsck.k9.controller.snooze.SnoozeRepository
 import com.fsck.k9.helper.MessageHelper
 import com.fsck.k9.mailstore.LocalFolder
 import com.fsck.k9.mailstore.LocalStoreProvider
@@ -10,6 +11,7 @@ import com.fsck.k9.search.conditionsFor
 import com.fsck.k9.search.getLegacyAccounts
 import com.fsck.k9.search.unifiedFolderIdFor
 import com.fsck.k9.search.unifiedFolderRole
+import kotlin.time.Clock
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
@@ -39,6 +41,8 @@ class MessageListLoader(
     private val outboxFolderManager: OutboxFolderManager,
     private val featureFlagProvider: FeatureFlagProvider,
     private val contactLetterBitmapCreator: ContactLetterBitmapCreator,
+    private val snoozeRepository: SnoozeRepository,
+    private val clock: Clock,
     private val logger: Logger,
 ) {
 
@@ -60,17 +64,16 @@ class MessageListLoader(
 
     private fun getMessageListInfo(config: MessageListConfig): MessageListInfo {
         val accounts = config.search.getLegacyAccounts(accountManager)
-        val messageListItems = accounts
-            .flatMap { account ->
-                loadMessageListForAccount(account, config)
-            }
+        val loadedItems = accounts.flatMap { account -> loadMessageListForAccount(account, config) }
+        val messageListItems = loadedItems
+            .filterWith(config)
             .sortedWith(config)
 
         val folders = loadFolders(accounts, config.search)
         // Local folders like the outbox have nothing more to download from the server.
         val singleFolder = folders?.singleOrNull()?.takeIf { config.search.folderIds.size == 1 }
         val hasMoreMessages = singleFolder != null && !singleFolder.isLocalOnly && singleFolder.hasMoreMessages()
-        val hasUnsyncedFolders = messageListItems.isEmpty() &&
+        val hasUnsyncedFolders = loadedItems.isEmpty() &&
             folders.orEmpty().any { folder -> !folder.isLocalOnly && folder.lastChecked == 0L }
         val hasRemoteFolders = folders?.any { folder -> !folder.isLocalOnly } ?: true
 
@@ -214,6 +217,17 @@ class MessageListLoader(
         }
 
         return "$sortColumn$sortDirection, $secondarySort${MessageColumns.ID} DESC"
+    }
+
+    private fun List<MessageListItem>.filterWith(config: MessageListConfig): List<MessageListItem> {
+        val isThread = getThreadId(config.search) != null
+        if (isThread) return this
+
+        return applySnooze(
+            snoozedMessages = snoozeRepository.snoozedMessages.value,
+            config = config,
+            now = clock.now().toEpochMilliseconds(),
+        ).applyQuickFilters(config)
     }
 
     private fun List<MessageListItem>.sortedWith(config: MessageListConfig): List<MessageListItem> {

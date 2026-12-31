@@ -307,6 +307,7 @@ include(
 
 include(
     ":library:html-cleaner",
+    ":library:mail-safety",
     ":library:token-auto-complete",
     ":library:pii-safe:annotations",
     ":library:pii-safe:compiler-plugin",

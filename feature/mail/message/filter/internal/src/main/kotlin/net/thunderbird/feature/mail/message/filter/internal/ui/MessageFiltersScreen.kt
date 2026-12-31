@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,7 +51,7 @@ internal fun MessageFiltersScreen(
                 .consumeWindowInsets(innerPadding),
         ) {
             if (state.editedFilter == null) {
-                MessageFilterList(state.filters, onEvent)
+                MessageFilterList(state.filters, state.canRun, onEvent)
             } else {
                 MessageFilterEditor(
                     filter = state.editedFilter,
@@ -71,6 +71,18 @@ internal fun MessageFiltersScreen(
             dismissText = stringResource(R.string.message_filter_cancel),
             onDismissClick = { onEvent(Event.DeleteDismissed) },
             onDismissRequest = { onEvent(Event.DeleteDismissed) },
+        )
+    }
+
+    if (state.isConfirmingRun) {
+        AlertDialog(
+            title = stringResource(R.string.message_filter_run_title),
+            text = stringResource(R.string.message_filter_run_text),
+            confirmText = stringResource(R.string.message_filter_run_confirm),
+            onConfirmClick = { onEvent(Event.RunConfirmed) },
+            dismissText = stringResource(R.string.message_filter_cancel),
+            onDismissClick = { onEvent(Event.RunDismissed) },
+            onDismissRequest = { onEvent(Event.RunDismissed) },
         )
     }
 }
@@ -126,6 +138,7 @@ private fun MessageFiltersTopBar(
 @Composable
 private fun MessageFilterList(
     filters: ImmutableList<MessageFilter>,
+    canRun: Boolean,
     onEvent: (Event) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -144,10 +157,16 @@ private fun MessageFilterList(
                         text = stringResource(R.string.message_filter_add),
                         onClick = { onEvent(Event.AddClicked) },
                     )
+                } else {
+                    ButtonText(
+                        text = stringResource(R.string.message_filter_run),
+                        onClick = { onEvent(Event.RunClicked) },
+                        enabled = canRun,
+                    )
                 }
             }
         }
-        items(filters, key = { it.id }) { filter ->
+        itemsIndexed(filters, key = { _, filter -> filter.id }) { index, filter ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -162,6 +181,13 @@ private fun MessageFilterList(
                     overflow = TextOverflow.Ellipsis,
                     maxLines = 2,
                 )
+                if (index > 0) {
+                    ButtonIcon(
+                        onClick = { onEvent(Event.MoveUpClicked(filter)) },
+                        imageVector = Icons.Outlined.ExpandLess,
+                        contentDescription = stringResource(R.string.message_filter_move_up),
+                    )
+                }
                 Switch(
                     checked = filter.isEnabled,
                     onCheckedChange = { onEvent(Event.FilterEnabledChanged(filter, it)) },

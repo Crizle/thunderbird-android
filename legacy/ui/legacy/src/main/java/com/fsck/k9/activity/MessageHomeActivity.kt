@@ -39,6 +39,7 @@ import com.fsck.k9.activity.compose.MessageActions
 import com.fsck.k9.controller.MessagingController
 import com.fsck.k9.search.isUnified
 import com.fsck.k9.search.unifiedFolderRole
+import com.fsck.k9.ui.tag.MessageTag
 import com.fsck.k9.ui.BuildConfig
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.BaseActivity
@@ -80,11 +81,11 @@ import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.navigation.drawer.api.NavigationDrawer
 import net.thunderbird.feature.navigation.drawer.dropdown.DropDownDrawer
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
+import net.thunderbird.feature.search.legacy.SearchQueryParser
 import net.thunderbird.feature.search.legacy.LocalMessageSearchType
 import net.thunderbird.feature.search.legacy.SearchAccount
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
-import net.thunderbird.feature.search.legacy.api.SearchCondition
 import net.thunderbird.feature.search.legacy.serialization.LocalMessageSearchSerializer
 import org.koin.android.ext.android.getKoin
 import org.koin.android.ext.android.inject
@@ -136,6 +137,7 @@ open class MessageHomeActivity :
     private val foldableStateObserver: FoldableStateObserver by inject { parametersOf(this) }
     private val featureFlagProvider: MultiFeatureFlagProviderEvaluator by inject()
     private val storageProvider: StorageProvider by inject()
+    private val undoSendSnackbar: UndoSendSnackbar by inject()
 
     private lateinit var actionBar: ActionBar
 
@@ -212,6 +214,7 @@ open class MessageHomeActivity :
         initializeLayout()
         initializeFragments()
         displayViews()
+        undoSendSnackbar.observe(this, parentView = findViewById(android.R.id.content))
         initializeFoldableObserver()
 
         val backPressedCallback = object : OnBackPressedCallback(true) {
@@ -491,6 +494,26 @@ open class MessageHomeActivity :
         return true
     }
 
+    private fun createSearchQueryParser(): SearchQueryParser {
+        val tags = MessageTag.entries.flatMap { tag ->
+            val names = listOf(getString(tag.nameResId), tag.name.replace("_", ""))
+            names.map { name -> name.replace(" ", "").lowercase() to tag.flag.name }
+        }
+        return SearchQueryParser(tags.toMap())
+    }
+
+    /**
+     * Other apps can start this activity, so the data isn't necessarily valid.
+     */
+    private fun deserializeSearch(bytes: ByteArray): LocalMessageSearch? {
+        return try {
+            LocalMessageSearchSerializer.deserialize(bytes)
+        } catch (e: IllegalArgumentException) {
+            logger.warn(tag = TAG, throwable = e) { "Ignoring invalid search" }
+            null
+        }
+    }
+
     @Suppress("LongMethod", "CyclomaticComplexMethod", "NestedBlockDepth", "ReturnCount")
     private fun decodeExtrasToLaunchData(intent: Intent): LaunchData {
         val action = intent.action
@@ -525,59 +548,15 @@ open class MessageHomeActivity :
             }
         } else if (action == Intent.ACTION_SEARCH && queryString != null) {
             // Query was received from Search Dialog
-            val query = queryString.trim()
-
-            val search = LocalMessageSearch().apply {
-                isManualSearch = true
-                or(
-                    SearchCondition(
-                        MessageSearchField.SENDER,
-                        SearchAttribute.CONTAINS,
-                        query,
-                    ),
-                )
-                or(
-                    SearchCondition(
-                        MessageSearchField.TO,
-                        SearchAttribute.CONTAINS,
-                        query,
-                    ),
-                )
-                or(
-                    SearchCondition(
-                        MessageSearchField.CC,
-                        SearchAttribute.CONTAINS,
-                        query,
-                    ),
-                )
-                or(
-                    SearchCondition(
-                        MessageSearchField.BCC,
-                        SearchAttribute.CONTAINS,
-                        query,
-                    ),
-                )
-                or(
-                    SearchCondition(
-                        MessageSearchField.SUBJECT,
-                        SearchAttribute.CONTAINS,
-                        query,
-                    ),
-                )
-                or(
-                    SearchCondition(
-                        MessageSearchField.MESSAGE_CONTENTS,
-                        SearchAttribute.CONTAINS,
-                        query,
-                    ),
-                )
-            }
+            val search = createSearchQueryParser().parse(queryString)
 
             val appData = intent.getBundleExtra(SearchManager.APP_DATA)
             if (appData != null) {
                 val searchAccountIdRaw = appData.getString(EXTRA_SEARCH_ACCOUNT)
                 if (searchAccountIdRaw != null) {
-                    search.addAccountId(AccountIdFactory.of(searchAccountIdRaw))
+                    val searchAccountId = runCatching { AccountIdFactory.of(searchAccountIdRaw) }.getOrNull()
+                        ?: return LaunchData(createDefaultLocalSearch())
+                    search.addAccountId(searchAccountId)
                     // searches started from a folder list activity will provide an account, but no folder
                     val folderId = appData.getString(EXTRA_SEARCH_FOLDER)
                         ?.let { runCatching { FolderIdFactory.of(it) }.getOrNull() }
@@ -600,7 +579,7 @@ open class MessageHomeActivity :
             if (messageReference != null) {
                 val search = if (intent.hasByteArrayExtra(EXTRA_SEARCH)) {
                     intent.getByteArrayExtra(EXTRA_SEARCH)?.let {
-                        LocalMessageSearchSerializer.deserialize(it)
+                        deserializeSearch(it)
                     } ?: messageReference.toLocalSearch()
                 } else {
                     messageReference.toLocalSearch()
@@ -615,11 +594,11 @@ open class MessageHomeActivity :
         } else if (intent.hasByteArrayExtra(EXTRA_SEARCH)) {
             // regular LocalSearch object was passed
             val search = intent.getByteArrayExtra(EXTRA_SEARCH)?.let {
-                LocalMessageSearchSerializer.deserialize(it)
+                deserializeSearch(it)
             }
             val noThreading = intent.getBooleanExtra(EXTRA_NO_THREADING, false)
             val account = intent.getStringExtra(EXTRA_ACCOUNT)?.let { accountUuid ->
-                accountManager.findById(AccountIdFactory.of(accountUuid))
+                runCatching { AccountIdFactory.of(accountUuid) }.getOrNull()?.let(accountManager::findById)
             }
 
             return if (search == null) {

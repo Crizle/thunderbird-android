@@ -15,6 +15,7 @@ import com.fsck.k9.ui.folders.foldersUiDiModule
 import com.fsck.k9.ui.identity.identityUiDiModule
 import com.fsck.k9.ui.managefolders.manageFoldersUiDiModule
 import com.fsck.k9.ui.messagedetails.messageDetailsUiDiModule
+import com.fsck.k9.ui.defer.deferUiDiModule
 import com.fsck.k9.ui.messagelist.messageListUiDiModule
 import com.fsck.k9.ui.messagesource.messageSourceDiModule
 import com.fsck.k9.ui.messageview.messageViewUiDiModule
@@ -35,6 +36,7 @@ val legacyUiDiModule = module {
         endToEndUiDiModule,
         foldersUiDiModule,
         messageListUiDiModule,
+        deferUiDiModule,
         manageFoldersUiDiModule,
         chooseFolderUiDiModule,
         contactsDiModule,

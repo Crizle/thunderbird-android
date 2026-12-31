@@ -18,7 +18,7 @@ class MessageFilterMatcher {
 
     private fun MessageFilter.matches(message: FilterableMessage): Boolean {
         // An incomplete condition must not make the filter apply to every message
-        if (conditions.isEmpty() || conditions.any { it.value.isBlank() }) return false
+        if (conditions.isEmpty() || conditions.any { !it.isComplete }) return false
 
         return when (matchType) {
             MatchType.ALL -> conditions.all { it.matches(message) }
@@ -38,15 +38,29 @@ class MessageFilterMatcher {
 
         return when (operator) {
             FilterOperator.CONTAINS -> candidates.any { it.contains(value, ignoreCase = true) }
+
             FilterOperator.DOES_NOT_CONTAIN -> candidates.none { it.contains(value, ignoreCase = true) }
+
             FilterOperator.IS -> candidates.any { it.equals(value, ignoreCase = true) }
+
             FilterOperator.IS_NOT -> candidates.none { it.equals(value, ignoreCase = true) }
+
             FilterOperator.BEGINS_WITH -> candidates.any { it.startsWith(value, ignoreCase = true) }
+
             FilterOperator.ENDS_WITH -> candidates.any { it.endsWith(value, ignoreCase = true) }
+
+            FilterOperator.MATCHES_REGEX -> value.toFilterRegex()?.let { regex ->
+                candidates.any { regex.containsMatchIn(it.take(MAX_REGEX_INPUT_LENGTH)) }
+            } == true
         }
     }
 
     private fun List<FilterableAddress>.toCandidates(): List<String> {
         return flatMap { address -> listOfNotNull(address.email, address.name) }.map { it.trim() }
+    }
+
+    private companion object {
+        // Limits the time spent on expressions that are slow for long input
+        const val MAX_REGEX_INPUT_LENGTH = 500
     }
 }

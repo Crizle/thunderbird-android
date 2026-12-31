@@ -8,6 +8,8 @@ import com.fsck.k9.ui.helper.RelativeDateTimeFormatter
 import com.fsck.k9.view.MessageWebView.OnPageFinishedListener
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.feature.mail.message.reader.api.strategy.ReplyActionStrategy
+import net.thunderbird.library.mail.safety.LinkChecker
+import net.thunderbird.library.mail.safety.SenderChecker
 import org.koin.dsl.module
 
 internal val viewDiModule = module {
@@ -21,11 +23,21 @@ internal val viewDiModule = module {
             replyRoParser = get(),
         )
     }
-    factory { (attachmentResolver: AttachmentResolver?, onPageFinishedListener: OnPageFinishedListener?) ->
+    factory { LinkChecker() }
+    factory { SenderChecker() }
+    factory {
+            (
+                attachmentResolver: AttachmentResolver?,
+                onPageFinishedListener: OnPageFinishedListener?,
+                messageHtml: String?,
+            ),
+        ->
         K9WebViewClient(
             clipboardManager = get(),
             attachmentResolver = attachmentResolver,
             onPageFinishedListener = onPageFinishedListener,
+            messageHtml = messageHtml,
+            linkChecker = get(),
             logger = get(),
         )
     }

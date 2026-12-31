@@ -53,6 +53,8 @@ import com.fsck.k9.K9
 import com.fsck.k9.activity.FolderInfoHolder
 import com.fsck.k9.activity.MessageSearchActivity
 import com.fsck.k9.activity.misc.ContactPicture
+import com.fsck.k9.controller.snooze.SnoozeManager
+import com.fsck.k9.controller.snooze.SnoozeRepository
 import com.fsck.k9.controller.MessagingControllerWrapper
 import com.fsck.k9.controller.UnifiedFolderSynchronizer
 import com.fsck.k9.fragment.ConfirmationDialogFragment
@@ -65,6 +67,8 @@ import com.fsck.k9.search.getLegacyAccounts
 import com.fsck.k9.search.isNewMessages
 import com.fsck.k9.search.isUnified
 import com.fsck.k9.search.unifiedFolderRole
+import com.fsck.k9.ui.defer.DeferDialogFragment
+import com.fsck.k9.ui.defer.DeferTimeFormatter
 import com.fsck.k9.ui.BuildConfig
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.choosefolder.ChooseFolderActivity
@@ -190,6 +194,10 @@ class LegacyMessageListFragment :
     private val authDebugActions: AuthDebugActions by inject()
     private val errorNotificationsDialogFragmentFactory: ErrorNotificationsDialogFragmentFactory by inject()
 
+    private val snoozeManager: SnoozeManager by inject()
+    private val snoozeRepository: SnoozeRepository by inject()
+    private val deferTimeFormatter: DeferTimeFormatter by inject()
+
     private val handler = MessageListHandler(this)
     private val activityListener = MessageListActivityListener()
     private val actionModeCallback = ActionModeCallback()
@@ -220,6 +228,9 @@ class LegacyMessageListFragment :
     private var swipeRefreshLayout: SwipeRefreshLayout? = null
     private var floatingActionButton: FloatingActionButton? = null
     private var emptyView: View? = null
+    private var quickFilterBar: QuickFilterBar? = null
+    private var isQuickFilterBarVisible = false
+    private var quickFilters = QuickFilters()
     private var isShowingUnsyncedFolders = false
 
     // Updated with each loaded message list. A unified folder of local-only folders, like the outbox, has nothing
@@ -360,6 +371,15 @@ class LegacyMessageListFragment :
             }
             .launchIn(lifecycleScope)
 
+        snoozeRepository.snoozedMessages
+            .drop(1)
+            .onEach { loadMessageList(forceUpdate = true) }
+            .launchIn(lifecycleScope)
+
+        childFragmentManager.setFragmentResultListener(SNOOZE_REQUEST_KEY, this) { _, result ->
+            snooze(until = DeferDialogFragment.getTime(result))
+        }
+
         isInitialized = true
     }
 
@@ -374,6 +394,10 @@ class LegacyMessageListFragment :
         initialSearchViewIconified = savedInstanceState.getBoolean(STATE_SEARCH_VIEW_ICONIFIED, true)
         val messageReferenceString = savedInstanceState.getString(STATE_ACTIVE_MESSAGE)
         activeMessage = MessageReference.parse(messageReferenceString)
+        isQuickFilterBarVisible = savedInstanceState.getBoolean(STATE_QUICK_FILTER_BAR_VISIBLE)
+        quickFilters = QuickFilters.fromStringList(
+            savedInstanceState.getStringArrayList(STATE_QUICK_FILTERS).orEmpty(),
+        )
     }
 
     private fun restoreSelectedMessages(savedInstanceState: Bundle) {
@@ -504,12 +528,37 @@ class LegacyMessageListFragment :
         initializeFloatingActionButton(view)
         initializeRecyclerView(view)
         initializeRecentChangesSnackbar()
+        initializeQuickFilterBar(view)
         emptyView = view.findViewById(R.id.message_list_empty)
 
         // This needs to be done before loading the message list below
         initializeSortSettings()
 
         loadMessageList()
+    }
+
+    private fun initializeQuickFilterBar(view: View) {
+        quickFilterBar = view.findViewById<QuickFilterBar>(R.id.quick_filter_bar).also { quickFilterBar ->
+            quickFilterBar.isVisible = isQuickFilterBarVisible
+            quickFilterBar.quickFilters = quickFilters
+            quickFilterBar.onQuickFiltersChanged = ::changeQuickFilters
+        }
+    }
+
+    private fun toggleQuickFilterBar() {
+        isQuickFilterBarVisible = !isQuickFilterBarVisible
+        quickFilterBar?.isVisible = isQuickFilterBarVisible
+
+        if (!isQuickFilterBarVisible && quickFilters.isActive) {
+            quickFilterBar?.quickFilters = QuickFilters()
+            changeQuickFilters(QuickFilters())
+        }
+    }
+
+    private fun changeQuickFilters(quickFilters: QuickFilters) {
+        this.quickFilters = quickFilters
+        loadMessageList()
+        invalidateMenu()
     }
 
     private fun initializeSwipeRefreshLayout(view: View) {
@@ -735,6 +784,7 @@ class LegacyMessageListFragment :
             sortDateAscending,
             activeMessage,
             legacyViewModel.messageSortOverrides.toMap(),
+            quickFilters,
         )
 
         if (forceUpdate) {
@@ -904,6 +954,8 @@ class LegacyMessageListFragment :
         if (activeMessage != null) {
             outState.putString(STATE_ACTIVE_MESSAGE, activeMessage!!.toIdentityString())
         }
+        outState.putBoolean(STATE_QUICK_FILTER_BAR_VISIBLE, isQuickFilterBarVisible)
+        outState.putStringArrayList(STATE_QUICK_FILTERS, ArrayList(quickFilters.toStringList()))
     }
 
     private val messageListAppearance: MessageListAppearance
@@ -1197,9 +1249,10 @@ class LegacyMessageListFragment :
 
     private fun prepareMenu(menu: Menu) {
         menu.findItem(R.id.compose).isVisible = !isShowFloatingActionButton
+        menu.findItem(R.id.quick_filter).isVisible = !isThreadDisplay && !isOutbox
         prepareSortMenu(menu)
         menu.findItem(R.id.select_all).isVisible = true
-        menu.findItem(R.id.mark_all_as_read).isVisible = isMarkAllAsReadSupported
+        menu.findItem(R.id.mark_all_as_read).isVisible = isMarkAllAsReadSupported && !quickFilters.isActive
         menu.findItem(R.id.empty_spam).isVisible = isShowingSpamFolder
         menu.findItem(R.id.empty_trash).isVisible = isShowingTrashFolder
 
@@ -1264,6 +1317,7 @@ class LegacyMessageListFragment :
         when (item.itemId) {
             R.id.search_remote -> onRemoteSearch()
             R.id.compose -> onCompose()
+            R.id.quick_filter -> toggleQuickFilterBar()
             R.id.set_sort_date -> changeSort(SortType.SORT_DATE)
             R.id.set_sort_arrival -> changeSort(SortType.SORT_ARRIVAL)
             R.id.set_sort_subject -> changeSort(SortType.SORT_SUBJECT)
@@ -1821,6 +1875,20 @@ class LegacyMessageListFragment :
         }
     }
 
+    private fun onSnooze(messages: List<MessageReference>) {
+        activeMessages = messages
+        DeferDialogFragment.show(childFragmentManager, SNOOZE_REQUEST_KEY, R.string.snooze_title)
+    }
+
+    private fun snooze(until: Long) {
+        val messages = activeMessages.orEmpty()
+        activeMessages = null
+        snoozeManager.snooze(messages, until)
+
+        val text = getString(R.string.snooze_confirmation, deferTimeFormatter.format(until))
+        Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show()
+    }
+
     private fun onMoveToDraftsFolder(messages: List<MessageReference>) {
         account?.id?.let {
             messagingController.moveToDraftsFolder(it, currentFolder!!.folderId, messages)
@@ -2055,6 +2123,7 @@ class LegacyMessageListFragment :
         get() = isManualSearch &&
             !isRemoteSearch &&
             isSingleFolderMode &&
+            localSearch.remoteSearchArguments != null &&
             (account?.id?.let { messagingController.isPushCapable(it) } == true)
 
     fun onSearchRequested(query: String): Boolean {
@@ -2139,6 +2208,7 @@ class LegacyMessageListFragment :
             isSearch = isManualSearch,
             hasUnsyncedFolders = messageListInfo.hasUnsyncedFolders,
             isPullToSyncAllowed = isCheckMailAllowed,
+            isFiltered = quickFilters.isActive,
         )
         emptyView.findViewById<MaterialTextView>(R.id.message_list_empty_message).setText(emptyState.messageResId)
         emptyView.findViewById<MaterialTextView>(R.id.message_list_empty_hint).apply {
@@ -2582,6 +2652,7 @@ class LegacyMessageListFragment :
         private var flag: MenuItem? = null
         private var unflag: MenuItem? = null
         private var tagMenu: SubMenu? = null
+        private var unsnooze: MenuItem? = null
         private var disableMarkAsRead = false
         private var disableFlag = false
 
@@ -2592,7 +2663,9 @@ class LegacyMessageListFragment :
             flag = menu.findItem(R.id.flag)
             unflag = menu.findItem(R.id.unflag)
             tagMenu = menu.findItem(R.id.tag).subMenu
+            unsnooze = menu.findItem(R.id.unsnooze)
             updateCheckedTags()
+            updateUnsnooze()
 
             // we don't support cross account actions atm
             if (!isSingleAccountMode) {
@@ -2626,6 +2699,7 @@ class LegacyMessageListFragment :
             flag = null
             unflag = null
             tagMenu = null
+            unsnooze = null
 
             adapter.clearSelected()
         }
@@ -2657,6 +2731,7 @@ class LegacyMessageListFragment :
                 menu.findItem(R.id.copy).isVisible = false
                 menu.findItem(R.id.flag).isVisible = false
                 menu.findItem(R.id.tag).isVisible = false
+                menu.findItem(R.id.snooze).isVisible = false
                 menu.findItem(R.id.unflag).isVisible = false
                 menu.findItem(R.id.spam).isVisible = false
                 menu.findItem(R.id.move).isVisible = false
@@ -2710,6 +2785,13 @@ class LegacyMessageListFragment :
             }
         }
 
+        fun updateUnsnooze() {
+            val snoozedMessages = snoozeRepository.snoozedMessages.value
+            unsnooze?.isVisible = adapter.selectedMessages.any { item ->
+                snoozedMessages[item.messageReference]?.isReturned == false
+            }
+        }
+
         fun showFlag(show: Boolean) {
             if (!disableFlag) {
                 flag?.isVisible = show
@@ -2717,6 +2799,7 @@ class LegacyMessageListFragment :
             }
         }
 
+        @Suppress("LongMethod")
         override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
             // In the following we assume that we can't move or copy mails to the same folder. Also that spam isn't
             // available if we are in the spam folder, same for archive.
@@ -2769,6 +2852,16 @@ class LegacyMessageListFragment :
                     true
                 }
 
+                R.id.snooze -> {
+                    onSnooze(selectedMessages)
+                    true
+                }
+
+                R.id.unsnooze -> {
+                    snoozeManager.cancelSnooze(selectedMessages)
+                    true
+                }
+
                 R.id.move_to_drafts -> {
                     onMoveToDraftsFolder(selectedMessages)
                     true
@@ -2809,9 +2902,13 @@ class LegacyMessageListFragment :
         protected const val ARG_THREADED_LIST = "showingThreadedList"
         protected const val ARG_IS_THREAD_DISPLAY = "isThreadedDisplay"
 
+        private const val SNOOZE_REQUEST_KEY = "messageListSnooze"
+
         protected const val STATE_SELECTED_ACCOUNT_IDS = "selectedAccountIds"
         protected const val STATE_SELECTED_MESSAGE_IDS = "selectedMessageIds"
         protected const val STATE_ACTIVE_MESSAGES = "activeMessages"
+        private const val STATE_QUICK_FILTER_BAR_VISIBLE = "quickFilterBarVisible"
+        private const val STATE_QUICK_FILTERS = "quickFilters"
         protected const val STATE_ACTIVE_MESSAGE = "activeMessage"
         protected const val STATE_REMOTE_SEARCH_PERFORMED = "remoteSearchPerformed"
         protected const val STATE_SEARCH_VIEW_QUERY = "searchViewQuery"

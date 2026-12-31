@@ -7,9 +7,11 @@ class HtmlProcessor(
     private val htmlHeadProvider: HtmlHeadProvider,
 ) {
     private val htmlSanitizer = HtmlSanitizer()
+    private val trackerRemover = TrackerRemover()
 
     fun processForDisplay(html: String): String {
         return htmlSanitizer.sanitize(html)
+            .also(trackerRemover::removeTrackers)
             .addCustomHeadContents()
             .addCustomClasses()
             .toCompactString()

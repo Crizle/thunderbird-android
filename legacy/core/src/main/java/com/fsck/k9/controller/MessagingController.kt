@@ -1473,12 +1473,18 @@ class MessagingController internal constructor(
 
     /**
      * Stores the given message in the Outbox and starts a sendPendingMessages command to attempt to send the message.
+     *
+     * If [sendAt] is set, the message is only stored. The caller has to make sure that [sendPendingMessages] is
+     * called at that time.
+     *
+     * @return The message in the Outbox, or `null` if it couldn't be stored.
      */
+    @JvmOverloads
     fun sendMessage(
         accountId: AccountId, message: Message, plaintextSubject: String?,
-        listener: MessagingListener?,
-    ) {
-        try {
+        listener: MessagingListener?, sendAt: Long? = null,
+    ): MessageReference? {
+        return try {
             val outboxFolderId = outboxFolderManager.getOutboxFolderIdSync(accountId)
 
             message.setFlag(Flag.SEEN, true)
@@ -1491,11 +1497,16 @@ class MessagingController internal constructor(
 
             val localStore = localStoreProvider.getInstance(accountId)
             val outboxStateRepository = localStore.outboxStateRepository
-            outboxStateRepository.initializeOutboxState(messageId)
+            outboxStateRepository.initializeOutboxState(messageId, sendAt)
 
-            sendPendingMessages(accountId, listener)
+            if (sendAt == null) {
+                sendPendingMessages(accountId, listener)
+            }
+
+            messageStore.getMessageServerId(messageId)?.let { MessageReference(accountId, outboxFolderId, it) }
         } catch (e: Exception) {
             logger.error(TAG, e) { "Error sending message" }
+            null
         }
     }
 
@@ -1516,7 +1527,7 @@ class MessagingController internal constructor(
             val hasPendingMessages = runBlocking {
                 outboxFolderManager.hasPendingMessages(accountId)
             }
-            if (hasPendingMessages) {
+            if (hasPendingMessages && !hasOnlyMessagesForLater(accountId)) {
                 showSendingNotificationIfNecessary(accountId)
 
                 try {
@@ -1526,6 +1537,10 @@ class MessagingController internal constructor(
                 }
             }
         }
+    }
+
+    private fun hasOnlyMessagesForLater(accountId: AccountId): Boolean {
+        return localStoreProvider.getInstance(accountId).outboxStateRepository.hasOnlyMessagesForLater()
     }
 
     private fun showSendingNotificationIfNecessary(accountId: AccountId) {
@@ -1623,8 +1638,9 @@ class MessagingController internal constructor(
     }
 
     /**
-     * Returns the failure, or `null` when the message was sent or skipped because it is a draft.
+     * Returns the failure, or `null` when the message was sent or skipped because it is a draft or scheduled.
      */
+    @Suppress("ReturnCount")
     private fun sendPendingMessage(
         accountId: AccountId, localStore: LocalStore, localFolder: LocalFolder, message: LocalMessage,
         fetchProfile: FetchProfile, backend: Backend, onSent: () -> Unit,
@@ -1636,7 +1652,10 @@ class MessagingController internal constructor(
             val outboxState = outboxStateRepository.getOutboxState(messageId)
 
             val sendState = outboxState.sendState
-            if (sendState != SendState.READY) {
+            if (sendState == SendState.SCHEDULED && !outboxState.isReadyToSend(System.currentTimeMillis())) {
+                logger.verbose(TAG) { "Skipping message ${message.uid} that is scheduled to be sent later" }
+                return null
+            } else if (sendState != SendState.READY && sendState != SendState.SCHEDULED) {
                 logger.verbose(TAG) {
                     "Skipping sending message ${message.uid} (reason: ${sendState.databaseName} - " +
                         "${outboxState.sendError})"
@@ -3029,6 +3048,24 @@ class MessagingController internal constructor(
                 throw IllegalStateException("Could not load message ($folderServerId:$messageServerId)", e)
             }
         }
+    }
+
+    /**
+     * Applies the message filters to all messages in the inbox that are available on the device.
+     *
+     * @return The number of messages that matched a filter.
+     */
+    internal fun applyMessageFiltersToInbox(accountId: AccountId): Int {
+        val inboxFolderId = accountManager.findById(accountId)?.inboxFolderId ?: return 0
+        val localFolder = localStoreProvider.getInstance(accountId).getFolder(inboxFolderId)
+        localFolder.open()
+
+        return messageStoreManager.getMessageStore(accountId).getMessageServerIds(inboxFolderId)
+            .mapNotNull { messageServerId -> localFolder.getMessage(messageServerId) }
+            .count { message ->
+                val existingMessage = LocalIncomingMessage(this, messageStoreManager, accountId, message)
+                messageFilterOperations.applyFiltersToExistingMessage(accountId, existingMessage)
+            }
     }
 
     internal enum class MoveOrCopyFlavor {

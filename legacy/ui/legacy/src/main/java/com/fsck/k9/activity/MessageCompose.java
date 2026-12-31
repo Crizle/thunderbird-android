@@ -87,6 +87,7 @@ import com.fsck.k9.activity.listener.RecipientExpanderListener;
 import com.fsck.k9.activity.misc.Attachment;
 import com.fsck.k9.autocrypt.AutocryptDraftStateHeaderParser;
 import com.fsck.k9.controller.MessagingController;
+import com.fsck.k9.controller.deferred.DelayedSendManager;
 import com.fsck.k9.crypto.MessageCryptoStructureDetector;
 import com.fsck.k9.fragment.AttachmentDownloadDialogFragment;
 import com.fsck.k9.fragment.AttachmentDownloadDialogFragment.AttachmentDownloadCancelListener;
@@ -117,6 +118,8 @@ import com.fsck.k9.message.QuotedTextMode;
 import com.fsck.k9.message.SimpleMessageBuilder;
 import com.fsck.k9.message.SimpleMessageFormat;
 import com.fsck.k9.message.html.DisplayHtml;
+import com.fsck.k9.ui.defer.DeferDialogFragment;
+import com.fsck.k9.ui.defer.DeferTimeFormatter;
 import com.fsck.k9.ui.R;
 import com.fsck.k9.ui.base.BaseActivity;
 import com.fsck.k9.ui.compose.ComposeMessageFormatDecider;
@@ -228,6 +231,11 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     private static final String STATE_ACTIVE_IN_APP_NOTIFICATIONS =
             "com.fsck.k9.activity.MessageCompose.activeInAppNotifications";
 
+    private static final String STATE_SCHEDULED_SEND_TIME = "com.fsck.k9.activity.MessageCompose.scheduledSendTime";
+
+    private static final long SEND_NOW = 0L;
+    private static final String SEND_LATER_REQUEST_KEY = "sendLater";
+
     private static final String FRAGMENT_WAITING_FOR_ATTACHMENT = "waitingForAttachment";
     private static final String FRAGMENT_ENCRYPTING_MESSAGE = "encryptingMessage";
 
@@ -278,7 +286,15 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     private final SentFolderNotFoundConfirmationDialogFragmentFactory sentFolderNotFoundDialogFragmentFactory =
         DI.get(SentFolderNotFoundConfirmationDialogFragmentFactory.class);
 
+    private final DelayedSendManager delayedSendManager = DI.get(DelayedSendManager.class);
+    private final DeferTimeFormatter deferTimeFormatter = DI.get(DeferTimeFormatter.class);
+
     private final Set<Integer> activeInAppNotifications = new HashSet<>();
+
+    /**
+     * The time picked by the user to send the message, or {@link #SEND_NOW}.
+     */
+    private long scheduledSendTime = SEND_NOW;
 
     private QuotedMessagePresenter quotedMessagePresenter;
     private ComposeMessageFormatDecider messageFormatDecider;
@@ -442,6 +458,11 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                 changesMadeSinceLastSave = true;
             }
         };
+
+        getSupportFragmentManager().setFragmentResultListener(SEND_LATER_REQUEST_KEY, this, (requestKey, result) -> {
+            scheduledSendTime = DeferDialogFragment.getTime(result);
+            checkToSendMessage();
+        });
 
         TextWatcher signTextWatcher = new SimpleTextWatcher() {
             @Override
@@ -792,6 +813,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         outState.putBoolean(STATE_ALREADY_NOTIFIED_USER_OF_EMPTY_SUBJECT, alreadyNotifiedUserOfEmptySubject);
         outState.putIntegerArrayList(STATE_ACTIVE_IN_APP_NOTIFICATIONS, new ArrayList<>(activeInAppNotifications));
 
+        outState.putLong(STATE_SCHEDULED_SEND_TIME, scheduledSendTime);
+
         replyToPresenter.onSaveInstanceState(outState);
         recipientPresenter.onSaveInstanceState(outState);
         quotedMessagePresenter.onSaveInstanceState(outState);
@@ -843,6 +866,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         attachmentsView.removeAllViews();
 
         requestReadReceipt = savedInstanceState.getBoolean(STATE_KEY_READ_RECEIPT);
+        scheduledSendTime = savedInstanceState.getLong(STATE_SCHEDULED_SEND_TIME, SEND_NOW);
 
         replyToPresenter.onRestoreInstanceState(savedInstanceState);
         recipientPresenter.onRestoreInstanceState(savedInstanceState);
@@ -1329,7 +1353,10 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         int id = item.getItemId();
         if (id == android.R.id.home) {
             prepareToFinish(true);
+        } else if (id == R.id.send_later) {
+            DeferDialogFragment.show(getSupportFragmentManager(), SEND_LATER_REQUEST_KEY, R.string.send_later_title);
         } else if (id == R.id.send) {
+            scheduledSendTime = SEND_NOW;
             checkToSendMessage();
         } else if (id == R.id.save) {
             checkToSaveDraftAndSave();
@@ -1791,6 +1818,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     static class SendMessageTask extends AsyncTask<Void, Void, Void> {
 
         final MessagingController messagingController;
+        final DelayedSendManager delayedSendManager;
+        final long scheduledSendTime;
         final AccountId account;
         final Contacts contacts;
         final Message message;
@@ -1800,10 +1829,13 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         final Flag flag;
         final Logger logger;
 
-        SendMessageTask(MessagingController messagingController, AccountId accountId,
+        SendMessageTask(MessagingController messagingController, DelayedSendManager delayedSendManager,
+                long scheduledSendTime, AccountId accountId,
                 Contacts contacts, Message message, MessageId draftId, String plaintextSubject,
                 MessageReference messageReference, Flag flag, Logger logger) {
             this.messagingController = messagingController;
+            this.delayedSendManager = delayedSendManager;
+            this.scheduledSendTime = scheduledSendTime;
             this.logger = logger;
             this.account = accountId;
             this.contacts = contacts;
@@ -1825,7 +1857,11 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                 logger.error(TAG, e, () -> "Failed to mark contact as contacted.");
             }
 
-            messagingController.sendMessage(account, message, plaintextSubject, null);
+            if (scheduledSendTime == SEND_NOW) {
+                delayedSendManager.send(account, message, plaintextSubject);
+            } else {
+                delayedSendManager.sendAt(account, message, plaintextSubject, scheduledSendTime);
+            }
             if (draftId != null) {
                 // TODO set draft id to invalid in MessageCompose!
                 messagingController.deleteDraftSkippingTrashFolder(account, draftId);
@@ -1913,9 +1949,13 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             }
         } else {
             currentMessageBuilder = null;
-            new SendMessageTask(messagingController, account.getId(), contacts, message,
+            new SendMessageTask(messagingController, delayedSendManager, scheduledSendTime, account.getId(), contacts, message,
                     draftMessageId, plaintextSubject, relatedMessageReference, relatedFlag,
                     logger).execute();
+            if (scheduledSendTime != SEND_NOW) {
+                String time = deferTimeFormatter.format(scheduledSendTime);
+                Toast.makeText(this, getString(R.string.send_later_confirmation, time), Toast.LENGTH_LONG).show();
+            }
             finish();
         }
     }
