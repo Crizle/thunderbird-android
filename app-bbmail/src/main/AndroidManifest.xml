@@ -5,6 +5,12 @@
     android:installLocation="auto"
     >
 
+    <!-- No longer needed: push and scheduled work use inexact alarms -->
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        tools:node="remove"
+        />
+
     <application
         android:name="app.bbmail.BbMailApp"
         android:icon="@drawable/ic_launcher"
@@ -42,6 +48,16 @@
                 />
 
         </provider>
+
+        <!--
+            Hands out all settings, including passwords, to K-9 Mail and Thunderbird. BB Mail isn't one of the apps they
+            exchange settings with, so there's no reason to include it.
+        -->
+        <provider
+            android:name="app.k9mail.feature.migration.provider.SettingsProvider"
+            android:authorities="${applicationId}.settings"
+            tools:node="remove"
+            />
 
         <!-- This component is disabled by default (if possible). It will be enabled programmatically if necessary. -->
         <!-- IMPORTANT: The component name must be `com.fsck.k9.widget.list.MessageListWidgetProvider` and can't be changed. -->
