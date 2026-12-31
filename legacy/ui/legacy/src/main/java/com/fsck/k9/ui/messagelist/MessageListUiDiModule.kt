@@ -25,6 +25,8 @@ internal val messageListUiDiModule = module {
             outboxFolderManager = get(),
             featureFlagProvider = get(),
             contactLetterBitmapCreator = get(),
+            snoozeRepository = get(),
+            clock = get(),
             logger = get(),
         )
     }

@@ -62,6 +62,7 @@ class MessageTopView(
     private lateinit var messageReaderViewModel: MessageReaderViewContract.ViewModel<Part>
     private lateinit var extraHeaderContainer: View
     private lateinit var showPicturesButton: MaterialButton
+    private lateinit var messageSafetyView: MessageSafetyView
 
     private var isShowingProgress = false
     private var showPicturesButtonClicked = false
@@ -90,6 +91,7 @@ class MessageTopView(
 
         extraHeaderContainer = findViewById(R.id.extra_header_container)
         showPicturesButton = findViewById(R.id.show_pictures)
+        messageSafetyView = findViewById(R.id.message_safety)
         setShowPicturesButtonListener()
 
         containerView = findViewById(R.id.message_container)
@@ -122,6 +124,7 @@ class MessageTopView(
         downloadRemainderButton.visibility = GONE
         containerView.removeAllViews()
         setShowDownloadButton(messageViewInfo)
+        messageSafetyView.showMessage(messageViewInfo.message, messageViewInfo.text)
     }
 
     fun showMessage(account: LegacyAccount, messageViewInfo: MessageViewInfo) {

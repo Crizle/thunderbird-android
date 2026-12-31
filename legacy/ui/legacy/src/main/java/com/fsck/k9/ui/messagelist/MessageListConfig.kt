@@ -12,6 +12,7 @@ data class MessageListConfig(
     val sortDateAscending: Boolean,
     val activeMessage: MessageReference?,
     val sortOverrides: Map<MessageReference, MessageSortOverride>,
+    val quickFilters: QuickFilters = QuickFilters(),
 )
 
 data class MessageSortOverride(

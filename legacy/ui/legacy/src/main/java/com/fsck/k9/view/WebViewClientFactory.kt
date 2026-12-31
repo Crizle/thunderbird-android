@@ -10,7 +10,10 @@ internal class WebViewClientFactory {
     fun create(
         attachmentResolver: AttachmentResolver?,
         onPageFinishedListener: OnPageFinishedListener?,
+        messageHtml: String? = null,
     ): WebViewClient {
-        return getKoin().get(K9WebViewClient::class) { parametersOf(attachmentResolver, onPageFinishedListener) }
+        return getKoin().get(K9WebViewClient::class) {
+            parametersOf(attachmentResolver, onPageFinishedListener, messageHtml)
+        }
     }
 }

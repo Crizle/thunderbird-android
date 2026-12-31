@@ -20,73 +20,89 @@
         android:focusable="true"
         />
 
-    <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-        android:id="@+id/swiperefresh"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:orientation="vertical"
         >
 
-        <androidx.core.view.insets.ProtectionLayout
-            android:id="@+id/protection_layout"
+        <com.fsck.k9.ui.messagelist.QuickFilterBar
+            android:id="@+id/quick_filter_bar"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone"
+            />
+
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swiperefresh"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             >
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/message_list"
+            <androidx.core.view.insets.ProtectionLayout
+                android:id="@+id/protection_layout"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:clipToPadding="false"
-                android:fadingEdge="none"
-                android:paddingBottom="@dimen/floatingActionButtonSpacing"
-                android:scrollbarStyle="outsideOverlay"
-                android:scrollbars="vertical"
-                tools:listitem="@layout/message_list_item"
-                />
-
-            <LinearLayout
-                android:id="@+id/message_list_empty"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:gravity="center_horizontal"
-                android:orientation="vertical"
-                android:padding="16dp"
-                android:visibility="gone"
-                tools:visibility="visible"
                 >
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/message_list_empty_message"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                    tools:text="@string/message_list_not_synced"
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/message_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:fadingEdge="none"
+                    android:paddingBottom="@dimen/floatingActionButtonSpacing"
+                    android:scrollbarStyle="outsideOverlay"
+                    android:scrollbars="vertical"
+                    tools:listitem="@layout/message_list_item"
                     />
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/message_list_empty_hint"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:id="@+id/message_list_empty"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:gravity="center"
-                    android:textAppearance="?attr/textAppearanceBodyMedium"
-                    tools:text="@string/message_list_not_synced_hint"
+                    android:layout_gravity="center"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:visibility="gone"
+                    tools:visibility="visible"
+                    >
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/message_list_empty_message"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:textAppearance="?attr/textAppearanceBodyLarge"
+                        tools:text="@string/message_list_not_synced"
+                        />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/message_list_empty_hint"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        tools:text="@string/message_list_not_synced_hint"
+                        />
+
+                </LinearLayout>
+
+                <androidx.compose.ui.platform.ComposeView
+                    android:id="@+id/banner_global_compose_view"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="top"
                     />
 
-            </LinearLayout>
+            </androidx.core.view.insets.ProtectionLayout>
 
-            <androidx.compose.ui.platform.ComposeView
-                android:id="@+id/banner_global_compose_view"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="top"
-                />
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
-        </androidx.core.view.insets.ProtectionLayout>
-
-    </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+    </LinearLayout>
 
 
 

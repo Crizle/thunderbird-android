@@ -30,6 +30,7 @@ internal val settingsUiDiModule = module {
             appLanguageManager = get(),
             generalSettingsManager = get(),
             telemetryManager = get(),
+            undoSendSettings = get(),
         )
     }
     single(named("SaveSettingsExecutorService")) {

@@ -57,6 +57,17 @@
         android:icon="@drawable/ic_star"
         />
     <item
+        android:id="@+id/snooze"
+        android:title="@string/snooze_action"
+        app:showAsAction="never"
+        />
+    <item
+        android:id="@+id/unsnooze"
+        android:title="@string/unsnooze_action"
+        app:showAsAction="never"
+        android:visible="false"
+        />
+    <item
         android:id="@+id/tag"
         android:title="@string/message_tag_action"
         app:showAsAction="never"

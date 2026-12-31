@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <!-- Title of the dialog that is displayed before opening a suspicious link in a message -->
+    <string name="link_warning_title">Check this link</string>
+    <string name="link_warning_different_host">The text of this link says <xliff:g id="shown_host">%1$s</xliff:g>, but it opens <xliff:g id="actual_host">%2$s</xliff:g>.</string>
+    <string name="link_warning_hidden_host">This link hides its real address. It opens <xliff:g id="actual_host">%s</xliff:g>.</string>
+    <string name="link_warning_look_alike_host">This link uses letters that look like others to imitate a different site. It opens <xliff:g id="actual_host">%s</xliff:g>.</string>
+    <string name="link_warning_ip_address">This link opens a numeric address (<xliff:g id="actual_host">%s</xliff:g>) instead of a named site.</string>
+    <string name="link_warning_open_action">Open anyway</string>
+
+    <string name="sender_warning_different_address">The name of the sender says <xliff:g id="shown_address">%1$s</xliff:g>, but the message came from <xliff:g id="actual_address">%2$s</xliff:g>.</string>
+    <string name="sender_warning_look_alike_address">The address of the sender uses letters that look like others to imitate a different domain (<xliff:g id="domain">%s</xliff:g>).</string>
+    <string name="sender_warning_failed_verification">Your mail server couldn\'t confirm that this message really came from <xliff:g id="domain">%s</xliff:g>.</string>
+    <string name="sender_warning_private_reply_address">Replies to this message go to a different address: <xliff:g id="reply_address">%s</xliff:g></string>
+
+    <plurals name="message_view_blocked_trackers">
+        <item quantity="one"><xliff:g id="count">%d</xliff:g> tracker blocked</item>
+        <item quantity="other"><xliff:g id="count">%d</xliff:g> trackers blocked</item>
+    </plurals>
+
+    <!-- Suggestions for when to send a message or display it again -->
+    <string name="defer_later_today">Later today</string>
+    <string name="defer_this_evening">This evening</string>
+    <string name="defer_tomorrow">Tomorrow</string>
+    <string name="defer_weekend">This weekend</string>
+    <string name="defer_next_week">Next week</string>
+    <string name="defer_pick_date_and_time">Pick date and time…</string>
+    <string name="defer_time_in_the_past">That time has already passed</string>
+
+    <string name="send_later_action">Send later…</string>
+    <string name="send_later_title">Send later</string>
+    <string name="send_later_confirmation">Will be sent <xliff:g id="time">%s</xliff:g></string>
+
+    <!-- Displayed for a few seconds while sending a message can still be stopped -->
+    <string name="undo_send_message">Sending message…</string>
+    <string name="undo_send_action">Undo</string>
+    <string name="undo_send_too_late">The message has already been sent</string>
+    <string name="undo_send_setting_title">Undo send</string>
+    <string name="undo_send_setting_off">Off</string>
+    <string name="undo_send_setting_5_seconds">5 seconds</string>
+    <string name="undo_send_setting_10_seconds">10 seconds</string>
+    <string name="undo_send_setting_20_seconds">20 seconds</string>
+    <string name="undo_send_setting_30_seconds">30 seconds</string>
+    <string-array name="undo_send_setting_entries">
+        <item>@string/undo_send_setting_off</item>
+        <item>@string/undo_send_setting_5_seconds</item>
+        <item>@string/undo_send_setting_10_seconds</item>
+        <item>@string/undo_send_setting_20_seconds</item>
+        <item>@string/undo_send_setting_30_seconds</item>
+    </string-array>
+    <string-array name="undo_send_setting_values" translatable="false">
+        <item>0</item>
+        <item>5</item>
+        <item>10</item>
+        <item>20</item>
+        <item>30</item>
+    </string-array>
+
+    <!-- Hide a message and display it again at a later time -->
+    <string name="snooze_action">Snooze…</string>
+    <string name="unsnooze_action">Stop snoozing</string>
+    <string name="snooze_title">Snooze until</string>
+    <string name="snooze_confirmation">Snoozed until <xliff:g id="time">%s</xliff:g></string>
+
+    <string name="quick_filter_action">Quick filter</string>
+    <string name="quick_filter_unread">Unread</string>
+    <string name="quick_filter_starred">Starred</string>
+    <string name="quick_filter_attachments">Attachments</string>
+    <string name="quick_filter_snoozed">Snoozed</string>
+    <string name="message_list_empty_filtered">No messages match the filter</string>
+    <!-- The words before the colons are operators and can't be translated -->
+    <string name="message_list_empty_search_hint">Narrow a search with from:anna, subject:invoice, has:attachment, is:unread, tag:work, before:2026-01-31 or -word</string>
+</resources>

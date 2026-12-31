@@ -395,6 +395,15 @@
             />
 
         <ListPreference
+            android:dialogTitle="@string/undo_send_setting_title"
+            android:entries="@array/undo_send_setting_entries"
+            android:entryValues="@array/undo_send_setting_values"
+            android:key="undo_send_delay"
+            android:title="@string/undo_send_setting_title"
+            app:useSimpleSummaryProvider="true"
+            />
+
+        <ListPreference
             android:dialogTitle="@string/general_settings_post_remove_action_title"
             android:entries="@array/post_remove_navigation_entries"
             android:entryValues="@array/post_remove_navigation_values"
